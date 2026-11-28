@@ -99,7 +99,7 @@
       "component": "card",
       "id": "form",
       "supportingText": "Nothing is booked until you answer.",
-      "title": "Book Harbour Haulage for the next slot?"
+      "title": "Book Example Haulage for the next slot?"
     },
     "root": {
       "children": [

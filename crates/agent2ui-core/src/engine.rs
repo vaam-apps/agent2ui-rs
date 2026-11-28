@@ -28,7 +28,9 @@ struct SurfaceState {
 const MAX_RETIRED: usize = 64;
 
 thread_local! {
-    /// True on a thread that is inside the renderer's `apply`.
+    /// True on a thread that is inside a sink's `apply`. It is per thread, not per engine: a sink
+    /// that drives another engine from inside `apply` is refused too, which is the conservative
+    /// reading of "must not call back into the core".
     static IN_APPLY: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -382,6 +384,8 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
         component_id: &ComponentId,
         asked: Option<&str>,
     ) -> Result<(UserAction, Vec<String>), A2uiError> {
+        // Checked first so the shared borrow of every surface below (the `sendDataModel` metadata)
+        // is taken only for a surface the person may act on; the mutable borrow follows.
         Self::actionable(state, surface_id)?;
         let metadata = Self::data_model_metadata(&state.surfaces);
         let held = Self::actionable(state, surface_id)?;

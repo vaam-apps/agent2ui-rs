@@ -33,8 +33,8 @@ use agent2ui_domain::{
 /// and nothing else.
 ///
 /// Contract: [`Inbound::receive`] applies one agent message, in the order given. A message of a
-/// version other than `1.0`, for a surface that does not exist, or that names a surface that
-/// already exists is refused, and a refused message changes nothing.
+/// version other than `1.0`, an `updateComponents`, `updateDataModel` or `deleteSurface` for a surface
+/// that does not exist, or a `createSurface` for one that already exists is refused, and a refused message changes nothing.
 pub trait Inbound: Send + Sync {
     /// Apply one message from the agent; returns what to send back.
     fn receive(&self, message: &Message) -> Vec<RendererMessage>;

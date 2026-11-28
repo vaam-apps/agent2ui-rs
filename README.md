@@ -55,7 +55,9 @@ sequenceDiagram
   E->>R: patch 4: deleted
 ```
 
-A surface moves through these states. A refused message changes nothing and comes back as an `error`.
+A surface moves through these states. A refused message changes nothing and comes back as an `error`. A `createSurface`
+that carries its components and data model inline goes straight to `Drawn` in one patch (the diagram shows the common
+path, where they arrive after it).
 
 ```mermaid
 stateDiagram-v2

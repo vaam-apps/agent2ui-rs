@@ -118,7 +118,7 @@
       "kind": "card",
       "status": "ok",
       "props": {
-        "title": "Book Harbour Haulage for the next slot?",
+        "title": "Book Example Haulage for the next slot?",
         "supportingText": "Nothing is booked until you answer."
       },
       "childIds": [
