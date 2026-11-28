@@ -6,6 +6,7 @@ version = 4
 name = "agent2ui-catalogue"
 version = "0.0.0"
 dependencies = [
+ "agent2ui-domain",
  "agent2ui-ports",
  "agent2ui-testkit",
 ]
@@ -14,6 +15,7 @@ dependencies = [
 name = "agent2ui-core"
 version = "0.0.0"
 dependencies = [
+ "agent2ui-domain",
  "agent2ui-ports",
  "agent2ui-testkit",
 ]
@@ -28,11 +30,15 @@ dependencies = [
 [[package]]
 name = "agent2ui-ports"
 version = "0.0.0"
+dependencies = [
+ "agent2ui-domain",
+]
 
 [[package]]
 name = "agent2ui-testkit"
 version = "0.0.0"
 dependencies = [
+ "agent2ui-domain",
  "agent2ui-ports",
 ]
 

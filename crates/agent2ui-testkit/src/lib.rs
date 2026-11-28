@@ -6,42 +6,43 @@
 //! **Skeleton.** The suites below check only what the contracts say so far; they grow with the
 //! ports in the next change.
 
-use std::time::Duration;
+use std::sync::{Mutex, PoisonError};
 
+use agent2ui_domain::{Timestamp, ViewPatch};
 use agent2ui_ports::{Catalogue, Clock, RendererSink};
 
 /// A clock that always says the same time.
 #[derive(Debug, Clone, Copy)]
-pub struct FixedClock(pub Duration);
+pub struct FixedClock(pub Timestamp);
 
 impl Clock for FixedClock {
-    fn now(&self) -> Duration {
+    fn now(&self) -> Timestamp {
         self.0
     }
 }
 
 /// A sink that keeps every patch it was given, in order.
-#[derive(Debug)]
-pub struct RecordingSink<P> {
-    /// The patches applied so far.
-    pub applied: Vec<P>,
+#[derive(Debug, Default)]
+pub struct RecordingSink {
+    applied: Mutex<Vec<ViewPatch>>,
 }
 
-impl<P> Default for RecordingSink<P> {
-    fn default() -> Self {
-        Self {
-            applied: Vec::new(),
-        }
+impl RecordingSink {
+    /// The patches applied so far, in order.
+    pub fn applied(&self) -> Vec<ViewPatch> {
+        self.applied
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 }
 
-impl<P> RendererSink for RecordingSink<P> {
-    type Patch = P;
-    type Error = std::convert::Infallible;
-
-    fn apply(&mut self, patch: P) -> Result<(), Self::Error> {
-        self.applied.push(patch);
-        Ok(())
+impl RendererSink for RecordingSink {
+    fn apply(&self, patch: &ViewPatch) {
+        self.applied
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(patch.clone());
     }
 }
 
@@ -52,29 +53,49 @@ pub fn clock_conformance(clock: &impl Clock) {
     assert!(second >= first, "the clock went backwards");
 }
 
-/// Conformance of a [`Catalogue`]: the answer for a name is stable.
-pub fn catalogue_conformance(catalogue: &impl Catalogue, name: &str) {
+/// Conformance of a [`Catalogue`]: a known kind has a spec, an unknown kind has none, and the
+/// answers are stable. `known` must be a kind of the catalogue; `unknown` must not be.
+pub fn catalogue_conformance(catalogue: &impl Catalogue, known: &str, unknown: &str) {
+    let spec = catalogue.spec(known);
+    assert!(spec.is_some(), "the catalogue has no spec for {known}");
     assert_eq!(
-        catalogue.supports(name),
-        catalogue.supports(name),
-        "the catalogue changed its answer for {name}"
+        spec,
+        catalogue.spec(known),
+        "the catalogue changed its answer for {known}"
+    );
+    assert!(
+        catalogue.spec(unknown).is_none(),
+        "the catalogue has a spec for {unknown}"
+    );
+}
+
+/// Conformance of a [`RendererSink`]: patches are applied in the order given. `applied` reads
+/// back what the sink was given, from the start.
+pub fn sink_conformance<S: RendererSink>(sink: &S, applied: impl Fn(&S) -> Vec<ViewPatch>) {
+    let first = ViewPatch("first".into());
+    let second = ViewPatch("second".into());
+    sink.apply(&first);
+    sink.apply(&second);
+    assert_eq!(
+        applied(sink),
+        vec![first, second],
+        "the sink did not keep the patches in order"
     );
 }
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
 
     #[test]
     fn the_fixed_clock_conforms() {
-        clock_conformance(&FixedClock(Duration::from_secs(5)));
+        clock_conformance(&FixedClock(Timestamp(Duration::from_secs(5))));
     }
 
     #[test]
-    fn the_recording_sink_keeps_order() {
-        let mut sink = RecordingSink::default();
-        sink.apply(1).unwrap_or_default();
-        sink.apply(2).unwrap_or_default();
-        assert_eq!(sink.applied, vec![1, 2]);
+    fn the_recording_sink_conforms() {
+        sink_conformance(&RecordingSink::default(), RecordingSink::applied);
     }
 }

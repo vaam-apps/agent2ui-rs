@@ -6,14 +6,13 @@ For people: [README.md](README.md). Rules and commands: [AGENTS.md](AGENTS.md).
 
 | Crate | Depends on | Holds |
 |---|---|---|
-| `agent2ui-domain` | `thiserror` | `ErrorClass`, `Classify`, `DomainError`; the message and patch types land next |
-| `agent2ui-ports` | nothing | Traits `Inbound` (`receive`, `edit_input`, `submit_action`), `RendererSink` (`apply`), `Clock` (`now`), `Catalogue` (`supports`); their types are associated types |
-| `agent2ui-testkit` | ports | `FixedClock`, `RecordingSink`, `clock_conformance`, `catalogue_conformance` |
-| `agent2ui-core` | ports | `Engine<S, C>`, which forwards patches to its sink today |
-| `agent2ui-catalogue` | ports | `StaticCatalogue`, the default `Catalogue` adapter |
+| `agent2ui-domain` | `thiserror` | `ErrorClass`, `Classify`, `DomainError`; placeholder protocol types (`Message`, `ViewPatch`, `RendererMessage`, `Value`, `SurfaceId`, `ComponentId`, `ComponentSpec`, `Timestamp`), fleshed out when the engine lands |
+| `agent2ui-ports` | domain | Traits, all `Send + Sync`, `&self`, synchronous: `Inbound` (`receive`, `edit_input`, `submit_action`, returning `Vec<RendererMessage>`), `RendererSink` (`apply(&ViewPatch)`), `Clock` (`now() -> Timestamp`), `Catalogue` (`spec(kind) -> Option<&ComponentSpec>`) |
+| `agent2ui-testkit` | domain, ports | `FixedClock`, `RecordingSink`, `clock_conformance`, `catalogue_conformance`, `sink_conformance` |
+| `agent2ui-core` | domain, ports | `Engine<S, C>`, which forwards patches to its sink today |
+| `agent2ui-catalogue` | domain, ports | `StaticCatalogue`, the default `Catalogue` adapter |
 
-The arrows point inward: adapters and the core depend on the ports; the ports will bind the domain's types when they
-land (the domain depends on nothing of the workspace). Dev-dependencies point at the testkit.
+The arrows point inward: adapters and the core depend on the ports; the ports bind the domain's types (the domain depends on nothing of the workspace). Dev-dependencies point at the testkit.
 
 ## Invariants to check in every change
 
@@ -42,12 +41,14 @@ Unit tests sit in a `#[cfg(test)] mod tests` at the bottom of each `lib.rs`. Con
 
 ## CI
 
-`.github/workflows/ci.yml` runs fmt, clippy `-D warnings`, test and doc on the toolchain of `rust-toolchain.toml`.
+`.github/workflows/ci.yml` runs fmt, clippy `-D warnings`, test and doc on the toolchain of `rust-toolchain.toml`, installed explicitly, with
+`persist-credentials: false` and a job timeout.
 Actions are pinned by commit SHA (*verified 2026-11-28* with `git ls-remote --tags`: `actions/checkout` v7.0.1,
-`Swatinem/rust-cache` v2.9.3); `actionlint` is clean.
+`Swatinem/rust-cache` v2.9.3, the dereferenced commit of the tag); `actionlint` is clean.
 
 ## Follow-ups
 
 - release-please (versions from Conventional Commits) is not set up; it needs a GitHub App token and a decision on
   publishing, so it is left for a later change.
 - The crates are `publish = false` until the protocol types land.
+- Each crate dir has a `LICENSE` symlink to the root file; `cargo package --list` includes it (checked with `--allow-dirty`).

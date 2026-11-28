@@ -3,10 +3,62 @@
 //! This crate is the centre of the hexagon. It does no I/O, starts no async runtime and depends
 //! on no other crate of the workspace. Everything else points at it.
 //!
-//! **Skeleton.** Only the error vocabulary exists so far; the message and patch types land in
-//! the next change.
+//! **Skeleton.** The error vocabulary is real. The protocol types below it (`Message`, `ViewPatch`,
+//! `RendererMessage`, `Value`, the ids, `ComponentSpec`, `Timestamp`) are placeholders that fix the
+//! names the ports use; they are fleshed out when the engine lands.
+
+use std::time::Duration;
 
 use thiserror::Error;
+
+/// The identity of a surface. Placeholder: fleshed out when the engine lands.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct SurfaceId(pub String);
+
+/// The identity of a component within a surface. Placeholder: fleshed out when the engine lands.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct ComponentId(pub String);
+
+/// A value a person enters or a surface holds. Placeholder: fleshed out when the engine lands.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Value(pub String);
+
+/// A message from the agent. Placeholder: fleshed out when the engine lands.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Message(pub String);
+
+/// A resolved change of the view, for a renderer. Placeholder: fleshed out when the engine lands.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ViewPatch(pub String);
+
+/// A message the core sends back toward the agent: an error or an action. Placeholder: fleshed out
+/// when the engine lands.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum RendererMessage {
+    /// Something the core refused; it carries the class, never the refused value.
+    Error(ErrorClass),
+    /// An action a person took.
+    Action {
+        /// The surface of the component.
+        surface: SurfaceId,
+        /// The component the person pressed.
+        component: ComponentId,
+    },
+}
+
+/// The rules of one component kind. Placeholder: fleshed out when the engine lands.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ComponentSpec {
+    /// The props the component must have.
+    pub required_props: Vec<String>,
+    /// The prop a person can edit, if any.
+    pub editable_prop: Option<String>,
+}
+
+/// A point in time, as the time since the Unix epoch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Timestamp(pub Duration);
 
 /// The class of an error. Callers decide from the class, never from the variant.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
