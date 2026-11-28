@@ -1,0 +1,17 @@
+[package]
+name = "agent2ui-ports"
+description = "Ports of agent2ui: the traits the core and its adapters meet at (skeleton)."
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+agent2ui-domain = { workspace = true }
+
+[lints]
+workspace = true

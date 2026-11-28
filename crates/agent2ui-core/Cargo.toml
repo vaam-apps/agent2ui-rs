@@ -1,0 +1,21 @@
+[package]
+name = "agent2ui-core"
+description = "The agent2ui engine: the adapter of the inbound port (skeleton)."
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+agent2ui-domain = { workspace = true }
+agent2ui-ports = { workspace = true }
+
+[dev-dependencies]
+agent2ui-testkit = { workspace = true }
+
+[lints]
+workspace = true
