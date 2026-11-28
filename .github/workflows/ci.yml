@@ -21,14 +21,18 @@ concurrency:
 #   actions/checkout    v7.0.1 -> 3d3c42e5aac5ba805825da76410c181273ba90b1
 #   Swatinem/rust-cache v2.9.3 -> d1527c8f67ef9af357290475d4af4b0fab8f12e0 (the tag's commit)
 # The toolchain is the one in rust-toolchain.toml, installed by rustup, which the runner has.
+# MSRV: `rust-version` in the root Cargo.toml is the pinned toolchain; there is no older-toolchain job yet.
 jobs:
   rust:
     name: fmt, clippy, test, doc
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install the pinned toolchain
-        run: rustup show active-toolchain || rustup toolchain install
+        run: rustup toolchain install --profile minimal
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
