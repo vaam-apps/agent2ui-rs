@@ -1,0 +1,24 @@
+{
+  "catalogId": "default",
+  "components": {
+    "again": {
+      "children": [
+        "root"
+      ],
+      "component": "card",
+      "id": "again",
+      "title": "Again"
+    },
+    "root": {
+      "children": [
+        "again"
+      ],
+      "component": "card",
+      "id": "root",
+      "title": "A surface that loops"
+    }
+  },
+  "dataModel": {},
+  "id": "cycle",
+  "sendDataModel": false
+}

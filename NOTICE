@@ -1,0 +1,7 @@
+agent2ui-rs
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The A2UI engine (the v1.0 message types, the view and patch protocol, the engine, the standard
+catalogue, the conformance suite and the golden fixtures) originated in skyengpro/another-app, pull
+request 237, at commit dabe3194513a6a4cbe13069d5f3c2f9309e97140, and was moved here as working,
+tested crates. Names in the fixtures were made neutral; the behaviour is unchanged.

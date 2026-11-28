@@ -1,0 +1,29 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cycle",
+      "catalogId": "default"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "cycle",
+      "components": [
+        {
+          "id": "root",
+          "component": "card",
+          "title": "A surface that loops",
+          "children": ["again"]
+        },
+        {
+          "id": "again",
+          "component": "card",
+          "title": "Again",
+          "children": ["root"]
+        }
+      ]
+    }
+  }
+]

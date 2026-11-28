@@ -1,0 +1,160 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "port_report",
+      "catalogId": "default"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "port_report",
+      "components": [
+        {
+          "id": "root",
+          "component": "card",
+          "title": "Port report, week 46",
+          "supportingText": "Northport, week 46",
+          "children": [
+            "summary",
+            "stat_containers",
+            "stat_wait",
+            "stat_held",
+            "chart",
+            "trucks",
+            "checks",
+            "sources",
+            "form"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "text",
+          "text": "Northport handled 1 482 containers, up 6 %. Customs held three; two are cleared."
+        },
+        {
+          "id": "stat_containers",
+          "component": "stat",
+          "label": "Containers",
+          "value": "1 482",
+          "supportingText": "up 6 % on week 45"
+        },
+        {
+          "id": "stat_wait",
+          "component": "stat",
+          "label": "Average wait",
+          "value": "0.6 days",
+          "supportingText": "down from 0.9"
+        },
+        {
+          "id": "stat_held",
+          "component": "stat",
+          "label": "Held by customs",
+          "value": "3",
+          "supportingText": "1 still open"
+        },
+        {
+          "id": "chart",
+          "component": "barChart",
+          "title": "Containers per week",
+          "items": [
+            { "label": "W43", "value": 1290, "valueLabel": "1 290" },
+            { "label": "W44", "value": 1344, "valueLabel": "1 344" },
+            { "label": "W45", "value": 1398, "valueLabel": "1 398" },
+            { "label": "W46", "value": 1482, "valueLabel": "1 482" }
+          ]
+        },
+        {
+          "id": "trucks",
+          "component": "card",
+          "title": "Trucks to Eastbay",
+          "children": ["trucks_table"]
+        },
+        {
+          "id": "trucks_table",
+          "component": "table",
+          "columns": ["Truck", "Driver", "Trips", "On time"],
+          "rows": [
+            ["TR 482 AB", "Alex N.", "14", "93 %"],
+            ["TR 117 KD", "Sam M.", "12", "100 %"],
+            ["TR 903 AF", "Pat E.", "9", "78 %"]
+          ]
+        },
+        {
+          "id": "checks",
+          "component": "card",
+          "title": "Customs checks",
+          "children": ["checks_table"]
+        },
+        {
+          "id": "checks_table",
+          "component": "table",
+          "columns": ["Container", "Status"],
+          "rows": [
+            ["MSCU 418 2073", "cleared"],
+            ["CMAU 220 9184", "cleared"],
+            ["MSCU 771 0452", "second scan"]
+          ]
+        },
+        {
+          "id": "sources",
+          "component": "sources",
+          "items": [
+            {
+              "title": "Port notice 46 · berth calls",
+              "host": "port.example"
+            },
+            {
+              "title": "Customs release list, 16 Nov",
+              "host": "customs.example"
+            },
+            {
+              "title": "Fleet sheet · fleet-2026.xlsx",
+              "host": "haulage.example"
+            }
+          ]
+        },
+        {
+          "id": "form",
+          "component": "card",
+          "title": "Book Example Haulage for the next slot?",
+          "supportingText": "Nothing is booked until you answer.",
+          "children": ["day", "containers", "book", "write"]
+        },
+        {
+          "id": "day",
+          "component": "choices",
+          "label": "Day",
+          "options": [
+            { "id": "tue-18", "label": "Tue 18" },
+            { "id": "thu-20", "label": "Thu 20" }
+          ],
+          "selectedId": "thu-20",
+          "actionId": "chooseDay"
+        },
+        {
+          "id": "containers",
+          "component": "input",
+          "label": "Containers",
+          "placeholder": "4",
+          "value": "4"
+        },
+        {
+          "id": "book",
+          "component": "button",
+          "label": "Book it",
+          "actionId": "bookSlot",
+          "emphasis": "primary"
+        },
+        {
+          "id": "write",
+          "component": "button",
+          "label": "Write instead",
+          "actionId": "writeInstead",
+          "emphasis": "low"
+        }
+      ]
+    }
+  }
+]

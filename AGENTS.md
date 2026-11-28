@@ -5,19 +5,22 @@ module map and the checks are in [README.agents.md](README.agents.md).
 
 ## What this is
 
-A Rust workspace for rendering agent-generated user interfaces (A2UI): a pure core that turns agent messages into
-resolved view patches, behind ports and adapters. **Status: bootstrapping.** The crates are skeletons that compile and
-have unit tests; the implementation lands in the next change.
+A Rust workspace for rendering agent-generated user interfaces (A2UI): a pure core that turns A2UI v1.0 agent
+messages into resolved view patches, behind ports and adapters. **Status:** the engine is built and tested (the golden
+sequences, the conformance suite, the core's own tests); it originated in skyengpro/another-app (see `NOTICE`). No
+release has been cut. What is not built (function calls, any transport or renderer) is listed in the README's status
+table.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `crates/agent2ui-domain` | Pure types: messages, the view and patch protocol, the error classes |
+| `crates/agent2ui-domain` | Pure types: A2UI v1.0 messages, the view and patch protocol, the error classes |
 | `crates/agent2ui-ports` | The traits: `Inbound`, `RendererSink`, `Clock`, `Catalogue` |
-| `crates/agent2ui-testkit` | Conformance suites for the ports, and fixtures |
+| `crates/agent2ui-testkit` | Conformance suites for the ports, fakes, and the golden fixtures |
 | `crates/agent2ui-core` | The engine, the adapter of the inbound port |
-| `crates/agent2ui-catalogue` | The default adapter of the catalogue port |
+| `crates/agent2ui-catalogue` | The default adapter of the catalogue port, with the standard kinds |
+| `crates/agent2ui-clock` | The system-clock adapter of the clock port |
 | `.agents/skills/` | Skills; `.claude/skills/` holds symlinks to them (opencode and codex read `.agents/skills/`) |
 
 ## Rules

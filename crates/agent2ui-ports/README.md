@@ -1,11 +1,22 @@
 # agent2ui-ports
 
-The traits: inbound, renderer sink, clock, catalogue.
+The traits the core and its adapters meet at. A port is a trait here and nothing else; every one is `Send + Sync` with `&self` methods and synchronous.
 
 Part of [agent2ui](../../README.md), a Rust workspace for rendering agent-generated user
 interfaces (A2UI). For agents: [README.agents.md](../../README.agents.md) has the module map.
 
-**Skeleton.** The implementation lands in the next change; today the crate compiles and has unit
-tests for what it declares.
+## Public API
+
+| Port | Direction | Methods |
+|---|---|---|
+| `Inbound` | driving | `receive(&Message)`, `receive_all(&[Message])`, `edit_input(surface, component, Value)`, `submit_action(surface, component, Option<&str>)`; each returns the `RendererMessage`s to send back to the agent, and a refusal is one of them |
+| `RendererSink` | driven | `apply(&ViewPatch)`; must not call back into the engine |
+| `Clock` | driven | `now() -> Timestamp` |
+| `Catalogue` | driven | `spec(kind) -> Option<&ComponentSpec>` |
+
+Each trait is implemented for `Arc<T>` of an implementation, so a host keeps a handle to the sink
+it gave the engine. The conformance suites are in
+[`agent2ui-testkit`](../agent2ui-testkit/README.md); each states the contract of its port in the
+trait's doc comment.
 
 Licensed under the Apache License, Version 2.0.

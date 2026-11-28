@@ -1,0 +1,40 @@
+{
+  "surfaceId": "malformed",
+  "revision": 1,
+  "upserted": [
+    {
+      "id": "broken",
+      "kind": "table",
+      "status": {
+        "invalid": "every row must have one text cell per column"
+      },
+      "props": {
+        "columns": [
+          "Container",
+          "Status"
+        ],
+        "rows": [
+          [
+            "MSCU 418 2073"
+          ]
+        ]
+      },
+      "childIds": []
+    },
+    {
+      "id": "root",
+      "kind": "card",
+      "status": "ok",
+      "props": {
+        "title": "A malformed surface"
+      },
+      "childIds": [
+        "broken"
+      ]
+    }
+  ],
+  "removed": [],
+  "rootId": "root",
+  "readOnly": false,
+  "deleted": false
+}

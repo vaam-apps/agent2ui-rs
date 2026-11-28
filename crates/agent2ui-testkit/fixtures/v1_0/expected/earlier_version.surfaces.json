@@ -1,0 +1,28 @@
+{
+  "catalogId": "default",
+  "components": {
+    "note": {
+      "component": "earlierVersion",
+      "id": "note",
+      "summary": "Made by an earlier version of this agent; check the berth before you rely on it.",
+      "version": "port-agent 1.2"
+    },
+    "plan": {
+      "component": "text",
+      "id": "plan",
+      "text": "Berth 3 is free on Tuesday."
+    },
+    "root": {
+      "children": [
+        "note",
+        "plan"
+      ],
+      "component": "card",
+      "id": "root",
+      "title": "Berth plan"
+    }
+  },
+  "dataModel": {},
+  "id": "earlier",
+  "sendDataModel": false
+}

@@ -1,6 +1,6 @@
 [package]
 name = "agent2ui-testkit"
-description = "Conformance suites and fixtures for the agent2ui ports (skeleton)."
+description = "Conformance suites, fakes and golden A2UI v1.0 fixtures for the agent2ui ports."
 readme = "README.md"
 version.workspace = true
 edition.workspace = true
@@ -13,6 +13,7 @@ publish = false
 [dependencies]
 agent2ui-domain = { workspace = true }
 agent2ui-ports = { workspace = true }
+serde_json = { workspace = true }
 
 [lints]
 workspace = true

@@ -1,0 +1,276 @@
+{
+  "surfaceId": "port_report",
+  "revision": 1,
+  "upserted": [
+    {
+      "id": "book",
+      "kind": "button",
+      "status": "ok",
+      "props": {
+        "label": "Book it",
+        "actionId": "bookSlot",
+        "emphasis": "primary"
+      },
+      "childIds": []
+    },
+    {
+      "id": "chart",
+      "kind": "barChart",
+      "status": "ok",
+      "props": {
+        "title": "Containers per week",
+        "items": [
+          {
+            "label": "W43",
+            "value": 1290,
+            "valueLabel": "1 290"
+          },
+          {
+            "label": "W44",
+            "value": 1344,
+            "valueLabel": "1 344"
+          },
+          {
+            "label": "W45",
+            "value": 1398,
+            "valueLabel": "1 398"
+          },
+          {
+            "label": "W46",
+            "value": 1482,
+            "valueLabel": "1 482"
+          }
+        ]
+      },
+      "childIds": []
+    },
+    {
+      "id": "checks",
+      "kind": "card",
+      "status": "ok",
+      "props": {
+        "title": "Customs checks"
+      },
+      "childIds": [
+        "checks_table"
+      ]
+    },
+    {
+      "id": "checks_table",
+      "kind": "table",
+      "status": "ok",
+      "props": {
+        "columns": [
+          "Container",
+          "Status"
+        ],
+        "rows": [
+          [
+            "MSCU 418 2073",
+            "cleared"
+          ],
+          [
+            "CMAU 220 9184",
+            "cleared"
+          ],
+          [
+            "MSCU 771 0452",
+            "second scan"
+          ]
+        ]
+      },
+      "childIds": []
+    },
+    {
+      "id": "containers",
+      "kind": "input",
+      "status": "ok",
+      "props": {
+        "label": "Containers",
+        "placeholder": "4",
+        "value": "4"
+      },
+      "childIds": []
+    },
+    {
+      "id": "day",
+      "kind": "choices",
+      "status": "ok",
+      "props": {
+        "label": "Day",
+        "options": [
+          {
+            "id": "tue-18",
+            "label": "Tue 18"
+          },
+          {
+            "id": "thu-20",
+            "label": "Thu 20"
+          }
+        ],
+        "selectedId": "thu-20",
+        "actionId": "chooseDay"
+      },
+      "childIds": []
+    },
+    {
+      "id": "form",
+      "kind": "card",
+      "status": "ok",
+      "props": {
+        "title": "Book Example Haulage for the next slot?",
+        "supportingText": "Nothing is booked until you answer."
+      },
+      "childIds": [
+        "day",
+        "containers",
+        "book",
+        "write"
+      ]
+    },
+    {
+      "id": "root",
+      "kind": "card",
+      "status": "ok",
+      "props": {
+        "title": "Port report, week 46",
+        "supportingText": "Northport, week 46"
+      },
+      "childIds": [
+        "summary",
+        "stat_containers",
+        "stat_wait",
+        "stat_held",
+        "chart",
+        "trucks",
+        "checks",
+        "sources",
+        "form"
+      ]
+    },
+    {
+      "id": "sources",
+      "kind": "sources",
+      "status": "ok",
+      "props": {
+        "items": [
+          {
+            "title": "Port notice 46 \u00b7 berth calls",
+            "host": "port.example"
+          },
+          {
+            "title": "Customs release list, 16 Nov",
+            "host": "customs.example"
+          },
+          {
+            "title": "Fleet sheet \u00b7 fleet-2026.xlsx",
+            "host": "haulage.example"
+          }
+        ]
+      },
+      "childIds": []
+    },
+    {
+      "id": "stat_containers",
+      "kind": "stat",
+      "status": "ok",
+      "props": {
+        "label": "Containers",
+        "value": "1 482",
+        "supportingText": "up 6 % on week 45"
+      },
+      "childIds": []
+    },
+    {
+      "id": "stat_held",
+      "kind": "stat",
+      "status": "ok",
+      "props": {
+        "label": "Held by customs",
+        "value": "3",
+        "supportingText": "1 still open"
+      },
+      "childIds": []
+    },
+    {
+      "id": "stat_wait",
+      "kind": "stat",
+      "status": "ok",
+      "props": {
+        "label": "Average wait",
+        "value": "0.6 days",
+        "supportingText": "down from 0.9"
+      },
+      "childIds": []
+    },
+    {
+      "id": "summary",
+      "kind": "text",
+      "status": "ok",
+      "props": {
+        "text": "Northport handled 1 482 containers, up 6 %. Customs held three; two are cleared."
+      },
+      "childIds": []
+    },
+    {
+      "id": "trucks",
+      "kind": "card",
+      "status": "ok",
+      "props": {
+        "title": "Trucks to Eastbay"
+      },
+      "childIds": [
+        "trucks_table"
+      ]
+    },
+    {
+      "id": "trucks_table",
+      "kind": "table",
+      "status": "ok",
+      "props": {
+        "columns": [
+          "Truck",
+          "Driver",
+          "Trips",
+          "On time"
+        ],
+        "rows": [
+          [
+            "TR 482 AB",
+            "Alex N.",
+            "14",
+            "93 %"
+          ],
+          [
+            "TR 117 KD",
+            "Sam M.",
+            "12",
+            "100 %"
+          ],
+          [
+            "TR 903 AF",
+            "Pat E.",
+            "9",
+            "78 %"
+          ]
+        ]
+      },
+      "childIds": []
+    },
+    {
+      "id": "write",
+      "kind": "button",
+      "status": "ok",
+      "props": {
+        "label": "Write instead",
+        "actionId": "writeInstead",
+        "emphasis": "low"
+      },
+      "childIds": []
+    }
+  ],
+  "removed": [],
+  "rootId": "root",
+  "readOnly": false,
+  "deleted": false
+}

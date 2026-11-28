@@ -1,0 +1,38 @@
+{
+  "surfaceId": "unknown",
+  "revision": 1,
+  "upserted": [
+    {
+      "id": "known",
+      "kind": "text",
+      "status": "ok",
+      "props": {
+        "text": "This part is known."
+      },
+      "childIds": []
+    },
+    {
+      "id": "mystery",
+      "kind": "hologram",
+      "status": "unknown",
+      "props": {},
+      "childIds": []
+    },
+    {
+      "id": "root",
+      "kind": "card",
+      "status": "ok",
+      "props": {
+        "title": "A surface with an unknown part"
+      },
+      "childIds": [
+        "known",
+        "mystery"
+      ]
+    }
+  ],
+  "removed": [],
+  "rootId": "root",
+  "readOnly": false,
+  "deleted": false
+}

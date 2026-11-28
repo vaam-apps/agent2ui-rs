@@ -1,0 +1,214 @@
+{
+  "catalogId": "default",
+  "components": {
+    "book": {
+      "actionId": "bookSlot",
+      "component": "button",
+      "emphasis": "primary",
+      "id": "book",
+      "label": "Book it"
+    },
+    "chart": {
+      "component": "barChart",
+      "id": "chart",
+      "items": [
+        {
+          "label": "W43",
+          "value": 1290,
+          "valueLabel": "1 290"
+        },
+        {
+          "label": "W44",
+          "value": 1344,
+          "valueLabel": "1 344"
+        },
+        {
+          "label": "W45",
+          "value": 1398,
+          "valueLabel": "1 398"
+        },
+        {
+          "label": "W46",
+          "value": 1482,
+          "valueLabel": "1 482"
+        }
+      ],
+      "title": "Containers per week"
+    },
+    "checks": {
+      "children": [
+        "checks_table"
+      ],
+      "component": "card",
+      "id": "checks",
+      "title": "Customs checks"
+    },
+    "checks_table": {
+      "columns": [
+        "Container",
+        "Status"
+      ],
+      "component": "table",
+      "id": "checks_table",
+      "rows": [
+        [
+          "MSCU 418 2073",
+          "cleared"
+        ],
+        [
+          "CMAU 220 9184",
+          "cleared"
+        ],
+        [
+          "MSCU 771 0452",
+          "second scan"
+        ]
+      ]
+    },
+    "containers": {
+      "component": "input",
+      "id": "containers",
+      "label": "Containers",
+      "placeholder": "4",
+      "value": "4"
+    },
+    "day": {
+      "actionId": "chooseDay",
+      "component": "choices",
+      "id": "day",
+      "label": "Day",
+      "options": [
+        {
+          "id": "tue-18",
+          "label": "Tue 18"
+        },
+        {
+          "id": "thu-20",
+          "label": "Thu 20"
+        }
+      ],
+      "selectedId": "thu-20"
+    },
+    "form": {
+      "children": [
+        "day",
+        "containers",
+        "book",
+        "write"
+      ],
+      "component": "card",
+      "id": "form",
+      "supportingText": "Nothing is booked until you answer.",
+      "title": "Book Example Haulage for the next slot?"
+    },
+    "root": {
+      "children": [
+        "summary",
+        "stat_containers",
+        "stat_wait",
+        "stat_held",
+        "chart",
+        "trucks",
+        "checks",
+        "sources",
+        "form"
+      ],
+      "component": "card",
+      "id": "root",
+      "supportingText": "Northport, week 46",
+      "title": "Port report, week 46"
+    },
+    "sources": {
+      "component": "sources",
+      "id": "sources",
+      "items": [
+        {
+          "host": "port.example",
+          "title": "Port notice 46 · berth calls"
+        },
+        {
+          "host": "customs.example",
+          "title": "Customs release list, 16 Nov"
+        },
+        {
+          "host": "haulage.example",
+          "title": "Fleet sheet · fleet-2026.xlsx"
+        }
+      ]
+    },
+    "stat_containers": {
+      "component": "stat",
+      "id": "stat_containers",
+      "label": "Containers",
+      "supportingText": "up 6 % on week 45",
+      "value": "1 482"
+    },
+    "stat_held": {
+      "component": "stat",
+      "id": "stat_held",
+      "label": "Held by customs",
+      "supportingText": "1 still open",
+      "value": "3"
+    },
+    "stat_wait": {
+      "component": "stat",
+      "id": "stat_wait",
+      "label": "Average wait",
+      "supportingText": "down from 0.9",
+      "value": "0.6 days"
+    },
+    "summary": {
+      "component": "text",
+      "id": "summary",
+      "text": "Northport handled 1 482 containers, up 6 %. Customs held three; two are cleared."
+    },
+    "trucks": {
+      "children": [
+        "trucks_table"
+      ],
+      "component": "card",
+      "id": "trucks",
+      "title": "Trucks to Eastbay"
+    },
+    "trucks_table": {
+      "columns": [
+        "Truck",
+        "Driver",
+        "Trips",
+        "On time"
+      ],
+      "component": "table",
+      "id": "trucks_table",
+      "rows": [
+        [
+          "TR 482 AB",
+          "Alex N.",
+          "14",
+          "93 %"
+        ],
+        [
+          "TR 117 KD",
+          "Sam M.",
+          "12",
+          "100 %"
+        ],
+        [
+          "TR 903 AF",
+          "Pat E.",
+          "9",
+          "78 %"
+        ]
+      ]
+    },
+    "write": {
+      "actionId": "writeInstead",
+      "component": "button",
+      "emphasis": "low",
+      "id": "write",
+      "label": "Write instead"
+    }
+  },
+  "dataModel": {},
+  "id": "port_report",
+  "sendDataModel": false
+}
