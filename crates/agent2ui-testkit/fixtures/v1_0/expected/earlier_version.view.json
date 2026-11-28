@@ -1,0 +1,41 @@
+{
+  "surfaceId": "earlier",
+  "revision": 1,
+  "upserted": [
+    {
+      "id": "note",
+      "kind": "earlierVersion",
+      "status": "ok",
+      "props": {
+        "version": "port-agent 1.2",
+        "summary": "Made by an earlier version of this agent; check the berth before you rely on it."
+      },
+      "childIds": []
+    },
+    {
+      "id": "plan",
+      "kind": "text",
+      "status": "ok",
+      "props": {
+        "text": "Berth 3 is free on Tuesday."
+      },
+      "childIds": []
+    },
+    {
+      "id": "root",
+      "kind": "card",
+      "status": "ok",
+      "props": {
+        "title": "Berth plan"
+      },
+      "childIds": [
+        "note",
+        "plan"
+      ]
+    }
+  ],
+  "removed": [],
+  "rootId": "root",
+  "readOnly": false,
+  "deleted": false
+}

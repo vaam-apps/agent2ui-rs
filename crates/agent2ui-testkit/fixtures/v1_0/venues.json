@@ -1,0 +1,39 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "venues",
+      "catalogId": "default"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "venues",
+      "components": [
+        {
+          "id": "root",
+          "component": "card",
+          "title": "Two venues fit",
+          "children": ["summary", "venue"]
+        },
+        {
+          "id": "summary",
+          "component": "text",
+          "text": "Two venues fit near Zürich for March."
+        },
+        {
+          "id": "venue",
+          "component": "choices",
+          "label": "Venue",
+          "options": [
+            { "id": "dune", "label": "Dune Beach" },
+            { "id": "harbour", "label": "Harbour Lodge" }
+          ],
+          "selectedId": "dune",
+          "actionId": "chooseVenue"
+        }
+      ]
+    }
+  }
+]

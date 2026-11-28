@@ -1,0 +1,29 @@
+{
+  "catalogId": "default",
+  "components": {
+    "broken": {
+      "columns": [
+        "Container",
+        "Status"
+      ],
+      "component": "table",
+      "id": "broken",
+      "rows": [
+        [
+          "MSCU 418 2073"
+        ]
+      ]
+    },
+    "root": {
+      "children": [
+        "broken"
+      ],
+      "component": "card",
+      "id": "root",
+      "title": "A malformed surface"
+    }
+  },
+  "dataModel": {},
+  "id": "malformed",
+  "sendDataModel": false
+}

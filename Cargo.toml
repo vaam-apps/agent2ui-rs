@@ -13,11 +13,14 @@ authors = ["agent2ui contributors"]
 
 [workspace.dependencies]
 thiserror = "2.0.17"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
 agent2ui-domain = { path = "crates/agent2ui-domain", version = "0.0.0" }
 agent2ui-ports = { path = "crates/agent2ui-ports", version = "0.0.0" }
 agent2ui-testkit = { path = "crates/agent2ui-testkit", version = "0.0.0" }
 agent2ui-core = { path = "crates/agent2ui-core", version = "0.0.0" }
 agent2ui-catalogue = { path = "crates/agent2ui-catalogue", version = "0.0.0" }
+agent2ui-clock = { path = "crates/agent2ui-clock", version = "0.0.0" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

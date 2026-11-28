@@ -1,0 +1,27 @@
+{
+  "catalogId": "default",
+  "components": {
+    "known": {
+      "component": "text",
+      "id": "known",
+      "text": "This part is known."
+    },
+    "mystery": {
+      "component": "hologram",
+      "depth": 3,
+      "id": "mystery"
+    },
+    "root": {
+      "children": [
+        "known",
+        "mystery"
+      ],
+      "component": "card",
+      "id": "root",
+      "title": "A surface with an unknown part"
+    }
+  },
+  "dataModel": {},
+  "id": "unknown",
+  "sendDataModel": false
+}

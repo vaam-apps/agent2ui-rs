@@ -1,6 +1,6 @@
 [package]
 name = "agent2ui-core"
-description = "The agent2ui engine: the adapter of the inbound port (skeleton)."
+description = "The agent2ui engine: the adapter of the inbound port, resolving A2UI v1.0 messages into minimal view patches."
 readme = "README.md"
 version.workspace = true
 edition.workspace = true
@@ -13,8 +13,10 @@ publish = false
 [dependencies]
 agent2ui-domain = { workspace = true }
 agent2ui-ports = { workspace = true }
+serde_json = { workspace = true }
 
 [dev-dependencies]
+agent2ui-catalogue = { workspace = true }
 agent2ui-testkit = { workspace = true }
 
 [lints]

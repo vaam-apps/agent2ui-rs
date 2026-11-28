@@ -1,0 +1,52 @@
+{
+  "surfaceId": "venues",
+  "revision": 1,
+  "upserted": [
+    {
+      "id": "root",
+      "kind": "card",
+      "status": "ok",
+      "props": {
+        "title": "Two venues fit"
+      },
+      "childIds": [
+        "summary",
+        "venue"
+      ]
+    },
+    {
+      "id": "summary",
+      "kind": "text",
+      "status": "ok",
+      "props": {
+        "text": "Two venues fit near Z\u00fcrich for March."
+      },
+      "childIds": []
+    },
+    {
+      "id": "venue",
+      "kind": "choices",
+      "status": "ok",
+      "props": {
+        "label": "Venue",
+        "options": [
+          {
+            "id": "dune",
+            "label": "Dune Beach"
+          },
+          {
+            "id": "harbour",
+            "label": "Harbour Lodge"
+          }
+        ],
+        "selectedId": "dune",
+        "actionId": "chooseVenue"
+      },
+      "childIds": []
+    }
+  ],
+  "removed": [],
+  "rootId": "root",
+  "readOnly": true,
+  "deleted": false
+}

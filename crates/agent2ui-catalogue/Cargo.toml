@@ -1,6 +1,6 @@
 [package]
 name = "agent2ui-catalogue"
-description = "The default adapter of the catalogue port (skeleton)."
+description = "The default adapter of the catalogue port: a static catalogue and its standard component kinds."
 readme = "README.md"
 version.workspace = true
 edition.workspace = true

@@ -1,0 +1,38 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": { "surfaceId": "model", "catalogId": "c" }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "model",
+      "path": "/contact/firstName",
+      "value": "John"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "model",
+      "path": "/contact/lastName",
+      "value": "Doe"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "model",
+      "path": "/contact/email",
+      "value": "john@example.com"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "model",
+      "path": "/contact/lastName",
+      "value": null
+    }
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "catalogId": "default",
+  "components": {
+    "root": {
+      "children": [
+        "summary",
+        "venue"
+      ],
+      "component": "card",
+      "id": "root",
+      "title": "Two venues fit"
+    },
+    "summary": {
+      "component": "text",
+      "id": "summary",
+      "text": "Two venues fit near Zürich for March."
+    },
+    "venue": {
+      "actionId": "chooseVenue",
+      "component": "choices",
+      "id": "venue",
+      "label": "Venue",
+      "options": [
+        {
+          "id": "dune",
+          "label": "Dune Beach"
+        },
+        {
+          "id": "harbour",
+          "label": "Harbour Lodge"
+        }
+      ],
+      "selectedId": "dune"
+    }
+  },
+  "dataModel": {},
+  "id": "venues",
+  "sendDataModel": false
+}
