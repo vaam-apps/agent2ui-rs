@@ -101,6 +101,10 @@ dependencies.
 | A transport (A2A, MCP) or a renderer | Not in this repository: they implement the ports |
 | Publication to crates.io | Not done |
 
+## Users
+
+- [another-app](https://github.com/skyengpro/another-app): the first user. Its desktop library builds `Engine` with `StaticCatalogue::standard()` and `SystemClock`, pinned by git rev.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
