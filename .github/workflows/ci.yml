@@ -20,6 +20,7 @@ concurrency:
 # Actions are pinned by commit SHA. Verified 2026-11-28 with `git ls-remote --tags`:
 #   actions/checkout    v7.0.1 -> 3d3c42e5aac5ba805825da76410c181273ba90b1
 #   Swatinem/rust-cache v2.9.3 -> d1527c8f67ef9af357290475d4af4b0fab8f12e0 (the tag's commit)
+#   EmbarkStudios/cargo-deny-action v2.1.4 -> 81891abc19297b21343b15ef67dc61e4aea74fda (cargo-deny 0.22.1; the pin openbilling-rs uses)
 # The toolchain is the one in rust-toolchain.toml, installed by rustup, which the runner has.
 # MSRV: `rust-version` in the root Cargo.toml is the pinned toolchain; there is no older-toolchain job yet.
 jobs:
@@ -38,3 +39,15 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo doc --workspace --no-deps --locked
+
+  deny:
+    name: Dependencies (cargo deny)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda # v2.1.4 (cargo-deny 0.22.1)
+        with:
+          command: check
