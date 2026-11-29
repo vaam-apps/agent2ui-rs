@@ -1,6 +1,8 @@
 # agent2ui-rs for agents
 
-For people: [README.md](README.md). Rules and commands: [AGENTS.md](AGENTS.md).
+For people: [README.md](README.md). Rules and commands: [AGENTS.md](AGENTS.md). To add a crate: [add an adapter](docs/how-to/add-an-adapter.md). Skills: [the skills page](docs/reference/skills.md).
+
+The engine originated in skyengpro/another-app (see `NOTICE`); no release has been cut.
 
 ## Module map
 
@@ -38,15 +40,6 @@ The arrows point inward: adapters and the core depend on the ports; the ports bi
 - Every public error implements `Classify`; `unwrap` and `expect` stay out of non-test code.
 - A new crate has a `README.md`, `readme = "README.md"`, and `[lints] workspace = true`.
 - Third-party facts carry *verified* (date and source) or *unverified*.
-
-## Add an adapter
-
-1. Pick the port in `agent2ui-ports`; read its doc comment, which states the contract.
-2. Create `crates/agent2ui-<name>` with the manifest of an existing adapter (`agent2ui-catalogue`): workspace package
-   fields, `[lints] workspace = true`, `publish = false` until the first release.
-3. Add the crate to the root `[workspace.dependencies]` as a path dependency.
-4. Implement the trait; call the port's suite from `agent2ui-testkit` in a unit test.
-5. Write the crate's `README.md`, add a row to the tables here and in `AGENTS.md`.
 
 ## Where tests live
 
