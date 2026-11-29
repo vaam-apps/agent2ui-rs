@@ -21,7 +21,7 @@ table.
 | `crates/agent2ui-core` | The engine, the adapter of the inbound port |
 | `crates/agent2ui-catalogue` | The default adapter of the catalogue port, with the standard kinds |
 | `crates/agent2ui-clock` | The system-clock adapter of the clock port |
-| `.agents/skills/` | Skills; `.claude/skills/` holds symlinks to them (opencode and codex read `.agents/skills/`) |
+| `.agents/skills/` | Skills; `.claude/skills/`, `.goose/skills/` and `.kiro/skills/` hold symlinks to them (opencode and codex read `.agents/skills/`) |
 
 ## Rules
 
@@ -51,8 +51,10 @@ The toolchain is pinned in `rust-toolchain.toml`. Commits are Conventional Commi
 
 ## Skills
 
-Installed with the skills CLI and pinned in `skills-lock.json`. Update them with `npx skills update`, never by
-hand-editing their files.
+Installed with the skills CLI (`npx skills add <source> -s <skill> -a claude-code -a goose -a kiro-cli -y`) and pinned in
+`skills-lock.json`. Update them with `npx skills update`, never by hand-editing their files. The set is the generic one
+of another-adam-rs. Precedence when they disagree: this file's *Rules* first, then the skills. `using-agent-skills` is
+the start if unsure which applies.
 
 | When you are… | Use |
 |---|---|
@@ -66,3 +68,18 @@ hand-editing their files.
 | Implementing | `incremental-implementation`, `test-driven-development` |
 | Before a pull request | `code-review-and-quality` |
 | Recording a decision | `documentation-and-adrs` |
+| A vague request, a spec, a task plan | `idea-refine`, `interview-me`, `spec-driven-development`, `planning-and-task-breakdown` |
+| Something broke | `debugging-and-error-recovery` |
+| A claim about a library or protocol; a hard-to-reverse decision | `source-driven-development`, `doubt-driven-development` |
+| Navigating or refactoring Rust | `rust-code-navigator`, `rust-symbol-analyzer`, `rust-trait-explorer`, `rust-call-graph`, `rust-refactor-helper`, `rust-deps-visualizer`; `code-simplification` |
+| Auth, input, dependencies | `security-and-hardening` |
+| Logs, metrics, traces; throughput | `observability-and-instrumentation`, `performance-optimization` |
+| CI workflows, releases | `ci-cd-and-automation`, `shipping-and-launch`, `git-workflow-and-versioning` |
+| Retiring an API or replacing an implementation | `deprecation-and-migration` |
+| The quality bar; this file's context | `constraint-driven-development`, `context-engineering` |
+| Containers: Dockerfiles, compose, sandboxes | `docker-build-strategies`, `docker-compose-patterns`, `docker-project-foundations`, `docker-destructive-guardrails`, `docker-sandboxes-*` |
+
+Off-domain here: `domain-cli`, `domain-embedded`, `domain-fintech`, `domain-iot`, `domain-ml`, `domain-web`,
+`domain-cloud-native`, `frontend-ui-engineering`, `browser-testing-with-devtools` and `docker-agent-*`. Not for direct
+use: the `core-*` helpers, `meta-cognition-parallel`, `rust-skill-creator`, `rust-daily`, `m14-mental-model`,
+`unsafe-checker` (until `unsafe` appears, which is forbidden here).
