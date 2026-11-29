@@ -174,7 +174,9 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
     /// one. `first` sends a patch even when empty: the surface exists, and the renderer is told.
     fn publish(&self, id: &SurfaceId, surface: &mut SurfaceState, first: bool) {
         let next = self.view_of(surface);
-        self.send(id, surface, &surface.view.clone(), next, first);
+        // The baseline is taken, not cloned: `send` puts `next` in its place before the sink runs.
+        let baseline = std::mem::take(&mut surface.view);
+        self.send(id, surface, &baseline, next, first);
     }
 
     /// Sends the patch from `baseline` to `next`, and makes `next` what the renderer holds.
@@ -208,7 +210,7 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
         }
     }
 
-    fn create(&self, state: &mut State, create: &CreateSurface) -> Result<(), A2uiError> {
+    fn create(&self, state: &mut State, create: CreateSurface) -> Result<(), A2uiError> {
         if create.surface_id.as_str().is_empty() {
             return Err(A2uiError::Invalid {
                 version: VERSION.to_owned(),
@@ -218,17 +220,25 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
         if state.surfaces.contains_key(&create.surface_id) {
             return Err(A2uiError::DuplicateSurface(create.surface_id.clone()));
         }
-        let mut surface = Surface::new(create.surface_id.clone(), create.catalog_id.clone());
-        surface.send_data_model = create.send_data_model;
-        surface.metadata.clone_from(&create.metadata);
+        let CreateSurface {
+            surface_id,
+            catalog_id,
+            send_data_model,
+            components,
+            data_model,
+            metadata,
+        } = create;
+        let mut surface = Surface::new(surface_id.clone(), catalog_id);
+        surface.send_data_model = send_data_model;
+        surface.metadata = metadata;
         // v1.0: the data model is applied first, so the components bind against it.
-        if let Some(data_model) = &create.data_model {
-            surface.data_model = DataModel::from_value(data_model.clone());
+        if let Some(data_model) = data_model {
+            surface.data_model = DataModel::from_value(data_model);
         }
-        if let Some(components) = &create.components {
-            surface.upsert_components(components.iter().cloned());
+        if let Some(components) = components {
+            surface.upsert_components(components);
         }
-        let revision = state.take_revision(&create.surface_id);
+        let revision = state.take_revision(&surface_id);
         let held = SurfaceState {
             surface,
             edits: BTreeMap::new(),
@@ -240,11 +250,8 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
         };
         // The surface is kept before the renderer hears of it, so a panic in `apply` leaves it
         // known to the core.
-        let held = state
-            .surfaces
-            .entry(create.surface_id.clone())
-            .or_insert(held);
-        self.publish(&create.surface_id, held, true);
+        let held = state.surfaces.entry(surface_id.clone()).or_insert(held);
+        self.publish(&surface_id, held, true);
         Ok(())
     }
 
@@ -252,17 +259,17 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
         &self,
         state: &mut State,
         surface_id: &SurfaceId,
-        components: &[Component],
+        components: Vec<Component>,
     ) -> Result<(), A2uiError> {
         let held = state
             .surfaces
             .get_mut(surface_id)
             .ok_or_else(|| A2uiError::UnknownSurface(surface_id.clone()))?;
-        held.surface.upsert_components(components.iter().cloned());
         // The agent has said what these components hold: its value wins over the person's edit.
-        for component in components {
+        for component in &components {
             held.edits.remove(&component.id);
         }
+        held.surface.upsert_components(components);
         self.publish(surface_id, held, false);
         Ok(())
     }
@@ -272,13 +279,13 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
         state: &mut State,
         surface_id: &SurfaceId,
         path: Option<&str>,
-        value: &serde_json::Value,
+        value: serde_json::Value,
     ) -> Result<(), A2uiError> {
         let held = state
             .surfaces
             .get_mut(surface_id)
             .ok_or_else(|| A2uiError::UnknownSurface(surface_id.clone()))?;
-        held.surface.data_model.apply(path, value.clone())?;
+        held.surface.data_model.apply(path, value)?;
         self.publish(surface_id, held, false);
         Ok(())
     }
@@ -366,13 +373,13 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
         }
         // No echo: the renderer already shows what the person typed, so its baseline takes the
         // value first and only what else changed (a node bound to the same path) is sent.
-        let mut baseline = held.view.clone();
+        let next = self.view_of(held);
+        let mut baseline = std::mem::take(&mut held.view);
         if let Some(node) = baseline.nodes.get_mut(component_id)
             && node.status == NodeStatus::Ok
         {
             node.props.insert(property.to_owned(), value.clone());
         }
-        let next = self.view_of(held);
         self.send(surface_id, held, &baseline, next, false);
         Ok(())
     }
@@ -485,6 +492,10 @@ fn refuse(error: &A2uiError, surface_id: &SurfaceId, path: &str) -> Vec<Renderer
 
 impl<S: RendererSink, C: Clock, K: Catalogue> Inbound for Engine<S, C, K> {
     fn receive(&self, message: &Message) -> Vec<RendererMessage> {
+        self.receive_owned(message.clone())
+    }
+
+    fn receive_owned(&self, message: Message) -> Vec<RendererMessage> {
         if message.version != VERSION {
             let error = A2uiError::Invalid {
                 version: message.version.clone(),
@@ -496,36 +507,34 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Inbound for Engine<S, C, K> {
             return refused;
         }
         let mut state = self.lock();
-        let (surface_id, path, result) = match &message.operation {
-            Operation::CreateSurface(create) => (
-                &create.surface_id,
-                String::from("/"),
-                self.create(&mut state, create),
-            ),
-            Operation::UpdateComponents(update) => (
-                &update.surface_id,
-                String::from("/components"),
-                self.update_components(&mut state, &update.surface_id, &update.components),
-            ),
-            Operation::UpdateDataModel(update) => (
-                &update.surface_id,
-                update.path.clone().unwrap_or_default(),
-                self.update_data_model(
+        let (surface_id, path, result) = match message.operation {
+            Operation::CreateSurface(create) => {
+                let surface_id = create.surface_id.clone();
+                let result = self.create(&mut state, create);
+                (surface_id, String::from("/"), result)
+            }
+            Operation::UpdateComponents(update) => {
+                let result =
+                    self.update_components(&mut state, &update.surface_id, update.components);
+                (update.surface_id, String::from("/components"), result)
+            }
+            Operation::UpdateDataModel(update) => {
+                let result = self.update_data_model(
                     &mut state,
                     &update.surface_id,
                     update.path.as_deref(),
-                    &update.value,
-                ),
-            ),
-            Operation::DeleteSurface(delete) => (
-                &delete.surface_id,
-                String::from("/"),
-                self.delete(&mut state, &delete.surface_id),
-            ),
+                    update.value,
+                );
+                (update.surface_id, update.path.unwrap_or_default(), result)
+            }
+            Operation::DeleteSurface(delete) => {
+                let result = self.delete(&mut state, &delete.surface_id);
+                (delete.surface_id, String::from("/"), result)
+            }
         };
         match result {
             Ok(()) => Vec::new(),
-            Err(error) => refuse(&error, surface_id, &path),
+            Err(error) => refuse(&error, &surface_id, &path),
         }
     }
 

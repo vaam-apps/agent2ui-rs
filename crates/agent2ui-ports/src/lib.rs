@@ -47,6 +47,23 @@ pub trait Inbound: Send + Sync {
             .collect()
     }
 
+    /// Apply one message the caller no longer needs. It behaves exactly as [`Inbound::receive`];
+    /// an implementation may move the message's components and values into its state instead of
+    /// copying them, so a transport that decoded the message itself should prefer this. The default
+    /// borrows.
+    fn receive_owned(&self, message: Message) -> Vec<RendererMessage> {
+        self.receive(&message)
+    }
+
+    /// Apply a batch the caller no longer needs, in order, as [`Inbound::receive_owned`] does for
+    /// one message.
+    fn receive_all_owned(&self, messages: Vec<Message>) -> Vec<RendererMessage> {
+        messages
+            .into_iter()
+            .flat_map(|message| self.receive_owned(message))
+            .collect()
+    }
+
     /// A person edited an input or chose an option: `value` is the whole new value of the
     /// component. The engine keeps it, and sends nothing back to the renderer for the component
     /// the person just edited (no echo). It returns an `error` for a surface or component that
@@ -111,6 +128,14 @@ impl<T: Inbound + ?Sized> Inbound for Arc<T> {
 
     fn receive_all(&self, messages: &[Message]) -> Vec<RendererMessage> {
         (**self).receive_all(messages)
+    }
+
+    fn receive_owned(&self, message: Message) -> Vec<RendererMessage> {
+        (**self).receive_owned(message)
+    }
+
+    fn receive_all_owned(&self, messages: Vec<Message>) -> Vec<RendererMessage> {
+        (**self).receive_all_owned(messages)
     }
 
     fn edit_input(

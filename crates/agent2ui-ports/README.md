@@ -9,7 +9,7 @@ interfaces (A2UI). For agents: [README.agents.md](../../README.agents.md) has th
 
 | Port | Direction | Methods |
 |---|---|---|
-| `Inbound` | driving | `receive(&Message)`, `receive_all(&[Message])`, `edit_input(surface, component, Value)`, `submit_action(surface, component, Option<&str>)`; each returns the `RendererMessage`s to send back to the agent, and a refusal is one of them |
+| `Inbound` | driving | `receive(&Message)`, `receive_all(&[Message])`, `receive_owned(Message)`, `receive_all_owned(Vec<Message>)` (default: borrow; the engine moves instead of cloning), `edit_input(surface, component, Value)`, `submit_action(surface, component, Option<&str>)`; each returns the `RendererMessage`s to send back to the agent, and a refusal is one of them |
 | `RendererSink` | driven | `apply(&ViewPatch)`; must not call back into the engine |
 | `Clock` | driven | `now() -> Timestamp` |
 | `Catalogue` | driven | `spec(kind) -> Option<&ComponentSpec>` |
