@@ -5,7 +5,7 @@ the invariants and the checks are in [README.agents.md](README.agents.md).
 
 ## What this is
 
-A Rust workspace for rendering agent-generated user interfaces (A2UI): a pure core that turns A2UI v1.0 agent
+A Rust workspace for rendering agent-generated user interfaces (A2UI). A pure core turns A2UI v1.0 agent
 messages into resolved view patches, behind ports and adapters. The status is in the README.
 
 ## How we work

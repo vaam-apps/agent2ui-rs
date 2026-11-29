@@ -28,8 +28,8 @@ and a follow-up list. How do the docs fit the `aa-*` skills without losing a fac
 
 ## Decision Outcome
 
-Chosen option: "trim, move two blocks, add a docs check", because it meets the budget, gives
-each moved block one mode and one reader, and keeps the paths that other pages link to.
+Chosen option: "trim, move two blocks, add a docs check", because it meets the budget. Each moved block gets
+one mode and one reader, and the paths that other pages link to stay.
 
 What moves:
 
@@ -68,7 +68,7 @@ on the guide and `prose-check --strict --diff` on the pages a change touches.
 ### Rebuild every page
 
 * Good, because every page gets the prose pass.
-* Bad, because the crate READMEs are required beside their crates by Rule 5 and each is a single mode already; the cost is out of proportion.
+* Bad, because Rule 5 keeps the crate READMEs beside their crates and each is one mode already. The cost is out of proportion.
 
 ## More Information
 
