@@ -409,6 +409,7 @@ pub mod golden {
 }
 
 /// One golden case: a message sequence, and what the renderer must hold afterwards.
+#[derive(Clone, Copy)]
 struct Case {
     name: &'static str,
     messages: &'static str,
@@ -532,37 +533,49 @@ pub fn run_conformance(
     make: impl Fn(Arc<dyn RendererSink>) -> Arc<dyn Inbound>,
 ) -> Result<(), String> {
     let mut failures = Vec::new();
-    for case in cases().into_iter().chain(catalogue_cases()) {
+    // Every golden sequence runs twice: by reference and by value. `receive_owned` must leave the
+    // renderer holding exactly what `receive` does.
+    for (case, owned) in cases()
+        .into_iter()
+        .chain(catalogue_cases())
+        .flat_map(|case| [(case, false), (case, true)])
+    {
+        let label = if owned {
+            format!("{} (owned)", case.name)
+        } else {
+            case.name.to_owned()
+        };
         let renderer = Arc::new(FakeRenderer::new());
         let core = make(Arc::clone(&renderer) as Arc<dyn RendererSink>);
         let messages: Vec<Message> = match serde_json::from_str(case.messages) {
             Ok(messages) => messages,
             Err(error) => {
-                failures.push(format!(
-                    "{}: the fixture does not parse: {error}",
-                    case.name
-                ));
+                failures.push(format!("{}: the fixture does not parse: {error}", label));
                 continue;
             }
         };
         let mut sent = Vec::new();
-        for message in &messages {
-            sent.extend(core.receive(message));
+        if owned {
+            sent.extend(core.receive_all_owned(messages));
+        } else {
+            for message in &messages {
+                sent.extend(core.receive(message));
+            }
         }
         if let Err(why) = (case.check)(&renderer) {
-            failures.push(format!("{}: {why}", case.name));
+            failures.push(format!("{}: {why}", label));
         }
         if !sent.is_empty() {
             failures.push(format!(
                 "{}: the core sent {} message(s) for a valid sequence",
-                case.name,
+                label,
                 sent.len()
             ));
         }
         if !revisions_grow(&renderer.patches()) {
             failures.push(format!(
                 "{}: a surface's patch revisions must grow, one by one",
-                case.name
+                label
             ));
         }
     }
