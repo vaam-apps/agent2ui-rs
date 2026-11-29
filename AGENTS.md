@@ -19,12 +19,9 @@ gates, the risk tiers and the documentation rules. Install or update the skills 
 
 Rules of this repository that override the skills:
 
-- This file's *Rules* win over every skill, as the Skills section says.
-- Decisions: record them as the `documentation-and-adrs` row of the Skills table says, not in a new `aa-madr` layout, until the owner chooses.
-- Docs: `README.md` is for people and `README.agents.md` for agents; `aa-diataxis` and `aa-arc42` pages do not replace them.
+- This file's *Rules* win over every skill.
+- Docs: `README.md` is for people and `README.agents.md` for agents; `aa-diataxis` pages add to them, never replace them.
 - Public repository (Rule 7): a change record, KPI or threat note names no product, market, customer or country.
-- Commits: Conventional Commits with the types listed in Commands; no ticket reference in a message.
-- Third-party facts (Rule 6) are marked *verified* or *unverified*; every crate keeps its `README.md` (Rule 5).
 
 ## Layout
 
