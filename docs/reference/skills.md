@@ -6,7 +6,7 @@ The skills folder is `.agents/skills/`; `.claude/skills/`, `.goose/skills/` and 
 
 Installed with the skills CLI (`npx skills add <source> -s <skill> -a claude-code -a goose -a kiro-cli -y`) and pinned in
 `skills-lock.json`. Update them with `npx skills update`, never by hand-editing their files. The set is the generic one
-of another-adam-rs. Precedence when they disagree: this file's *Rules* first, then the skills. `using-agent-skills` is
+of another-adam-rs. Precedence when they disagree: the *Rules* of `AGENTS.md` first, then the skills. `using-agent-skills` is
 the start if unsure which applies.
 
 | When you are… | Use |
