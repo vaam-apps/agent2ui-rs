@@ -1,9 +1,11 @@
 //! The ports of agent2ui: the traits the core and its adapters meet at.
 //!
 //! A port is a trait in this crate and nothing else: no implementation type appears in a
-//! signature. The types a port moves are those of `agent2ui-domain`. Every port is `Send + Sync`
-//! with `&self` methods, so one engine can be shared; an adapter keeps its own state behind
-//! interior mutability. The engine is synchronous: the adapter owns any async edge (a runtime, a
+//! signature. The types a port moves are those of `agent2ui-domain`. Every port has `&self` methods.
+//! The driven ports ([`RendererSink`], [`Clock`], [`Catalogue`]) are `Send + Sync`; an adapter keeps its own state
+//! behind interior mutability that needs no lock of `std`'s. [`Inbound`] is `Send` only: the engine keeps its state in
+//! plain cells with no lock, so it moves between threads and is not shared by them (ADR 0002); a host that shares one
+//! puts its own lock around it. The engine is synchronous: the adapter owns any async edge (a runtime, a
 //! channel) and the ports never ask for one. Conformance suites for every port live in
 //! `agent2ui-testkit`.
 //!
@@ -35,7 +37,7 @@ use agent2ui_domain::{
 /// Contract: [`Inbound::receive`] applies one agent message, in the order given. A message of a
 /// version other than `1.0`, an `updateComponents`, `updateDataModel` or `deleteSurface` for a surface
 /// that does not exist, or a `createSurface` for one that already exists is refused, and a refused message changes nothing.
-pub trait Inbound: Send + Sync {
+pub trait Inbound: Send {
     /// Apply one message from the agent; returns what to send back.
     fn receive(&self, message: &Message) -> Vec<RendererMessage>;
 
@@ -121,7 +123,7 @@ pub trait Catalogue: Send + Sync {
     fn spec(&self, kind: &str) -> Option<&ComponentSpec>;
 }
 
-impl<T: Inbound + ?Sized> Inbound for Arc<T> {
+impl<T: Inbound + Sync + ?Sized> Inbound for Arc<T> {
     fn receive(&self, message: &Message) -> Vec<RendererMessage> {
         (**self).receive(message)
     }

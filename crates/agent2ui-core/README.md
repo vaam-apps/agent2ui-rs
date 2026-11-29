@@ -90,6 +90,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 - **Revisions only grow.** A surface deleted and made again continues its numbering.
 - **Re-entrance is an error, not a deadlock.** A sink that calls the engine from inside `apply`
   gets an `error` message (`A2uiError::Reentrant`).
+- **One thread at a time.** The engine keeps its state in a `RefCell`, so it is `Send` and not `Sync` (ADR 0002). A host that
+  shares one across threads or tasks puts its own lock around it.
 - **`set_read_only`** is the host's decision, never the agent's: the person may then neither edit
   nor press, and the renderer is told with a patch.
 
