@@ -1,75 +1,44 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-29
-decision-makers: the repository owner (to accept or reject)
+decision-makers: the repository owner, stephane-segning
 ---
 
 # Keep the agent guide within 400 words and move the rest to pages by mode
 
-## Context and Problem Statement
+2026-11-29 accepted by the repository owner, `stephane-segning`.
 
-`AGENTS.md` held 730 words, and the context budget is 400. Its layout table repeated the
-crate tables of `README.md` and `README.agents.md`, and its skills table is reference
-material that an agent needs only sometimes. `README.agents.md` mixed reference, a how-to
-and a follow-up list. How do the docs fit the `aa-*` skills without losing a fact?
-
-## Decision Drivers
-
-* `aa-context-budget`: the guide is loaded on every turn and stays within 400 words.
-* `aa-diataxis`: one mode per page.
-* The rules of this repository: `README.md` is for people, `README.agents.md` is for agents, and Diataxis pages add to them.
-* No fact is lost and none is added.
+**Decision:** `AGENTS.md` stays within 400 words (`aa-context-budget`, it held 730). Two blocks move to pages
+of their own mode, and a docs check in CI holds the budget and the prose of changed pages. No fact is lost or added.
 
 ## Considered Options
 
-* Trim `AGENTS.md` and move nothing.
-* Trim `AGENTS.md`, move the skills table and the adapter steps to pages of their own, and add a docs check to CI.
-* Rebuild every page, the crate READMEs included.
+| Option | Good | Bad |
+|---|---|---|
+| Trim `AGENTS.md`, move nothing | Smallest change | The skills table has nowhere to go |
+| **Trim, move two blocks, add a docs check** | Each moved block lands on one page, one mode | Two new pages to keep linked |
+| Rebuild every page | Every page gets the prose pass | Rule 5 keeps crate READMEs beside their crates, each already one mode: cost out of proportion |
 
-## Decision Outcome
-
-Chosen option: "trim, move two blocks, add a docs check", because it meets the budget. Each moved block gets
-one mode and one reader, and the paths that other pages link to stay.
-
-What moves:
+Chosen because it meets the budget and keeps the paths other pages link to. It follows
+`aa-diataxis` (one mode per page) and the rule that `README.md` is for people and `README.agents.md` for agents.
 
 | From | To | Mode |
 |---|---|---|
 | `AGENTS.md`, "Skills" | `docs/reference/skills.md` | Reference |
 | `README.agents.md`, "Add an adapter" | `docs/how-to/add-an-adapter.md` | How-to |
-| `AGENTS.md`, "Layout" | Dropped: the crate roles are in the crate tables of `README.md` and `README.agents.md`; the skills folders row moves with the skills table | Reference |
-| `AGENTS.md`, status and origin sentences | `README.agents.md`, "Origin" | Reference |
+| `AGENTS.md`, "Layout" | Dropped: the crate tables of `README.md` and `README.agents.md` hold the roles | Reference |
+| `AGENTS.md`, status and origin | `README.agents.md`, "Origin" | Reference |
 
 There is no tutorial and no explanation page yet. None is invented.
 
-### Consequences
+## Consequences
 
-* Good, because the guide drops under 400 words and keeps the rules, the commands and the pointers.
-* Good, because CI now holds the budget and the prose of changed pages.
-* Bad, because the crate READMEs and the paragraphs of `README.agents.md` that only moved keep the prose findings they had.
+* Good: the guide keeps the rules, the commands and the pointers, under budget.
+* Good: CI holds the budget and the prose of changed pages.
+* Bad: the crate READMEs and the moved paragraphs of `README.agents.md` keep their prose findings.
+* Deferred: the six crate READMEs (181 to 537 words each), each one mode beside its crate. A later pass can clear their findings.
 
-### Confirmation
+## Confirmation
 
-The `docs` job of `.github/workflows/ci.yml` runs `tools/check-docs.sh`: `context-budget --strict`
-on the guide and `prose-check --strict --diff` on the pages a change touches.
-
-## Pros and Cons of the Options
-
-### Trim only
-
-* Good, because it is the smallest change.
-* Bad, because the skills table has nowhere to go.
-
-### Trim, move two blocks, add a docs check
-
-* Good, because every moved block lands on one page.
-* Bad, because two new pages need links kept current.
-
-### Rebuild every page
-
-* Good, because every page gets the prose pass.
-* Bad, because Rule 5 keeps the crate READMEs beside their crates and each is one mode already. The cost is out of proportion.
-
-## More Information
-
-Deferred: the six crate READMEs (181 to 537 words each). Each is one mode and sits beside its crate. A later pass can clear their prose findings.
+The `docs` job of `.github/workflows/ci.yml` runs `tools/check-docs.sh`: `context-budget --strict` on the
+guide and `prose-check --strict --diff` on the pages a change touches.
