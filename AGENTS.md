@@ -11,6 +11,21 @@ sequences, the conformance suite, the core's own tests); it originated in skyeng
 release has been cut. What is not built (function calls, any transport or renderer) is listed in the README's status
 table.
 
+## How we work
+
+This repository follows AA-SSDLC. Load the `aa-ssdlc` skill before any change. It holds the
+gates, the risk tiers and the documentation rules. Install or update the skills with
+`npx skills add vaam-apps/aa-ssdlc`, pinned in `skills-lock.json`.
+
+Rules of this repository that override the skills:
+
+- This file's *Rules* win over every skill, as the Skills section says.
+- Decisions: record them as the `documentation-and-adrs` row of the Skills table says, not in a new `aa-madr` layout, until the owner chooses.
+- Docs: `README.md` is for people and `README.agents.md` for agents; `aa-diataxis` and `aa-arc42` pages do not replace them.
+- Public repository (Rule 7): a change record, KPI or threat note names no product, market, customer or country.
+- Commits: Conventional Commits with the types listed in Commands; no ticket reference in a message.
+- Third-party facts (Rule 6) are marked *verified* or *unverified*; every crate keeps its `README.md` (Rule 5).
+
 ## Layout
 
 | Path | What |
@@ -58,6 +73,7 @@ the start if unsure which applies.
 
 | When you are… | Use |
 |---|---|
+| Starting any change; gates, risk tiers, change records | `aa-ssdlc` (loads the other `aa-*` skills) |
 | Not sure which Rust skill applies | `rust-router` (dispatches to `m01`…`m15`) |
 | Fighting the borrow checker | `m01-ownership`, `m02-resource`, `m03-mutability` |
 | Designing types and traits | `m04-zero-cost`, `m05-type-driven`, `m09-domain`; `api-and-interface-design` for a port |
