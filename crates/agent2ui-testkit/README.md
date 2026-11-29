@@ -9,11 +9,12 @@ interfaces (A2UI). For agents: [README.agents.md](../../README.agents.md) has th
 
 | Item | What |
 |---|---|
-| `inbound_conformance!` and `run_conformance` | The suite of the `Inbound` port: every golden sequence must leave the renderer holding the expected surface, revisions grow by one, edits and presses come back as the declared `action`, and bad versions, unknown surfaces, duplicates and relative paths are refused |
+| `inbound_conformance!` and `run_conformance` | The suite of the `Inbound` port (`make` returns a `Box<dyn Inbound>`): every golden sequence must leave the renderer holding the expected surface, revisions grow by one, edits and presses come back as the declared `action`, and bad versions, unknown surfaces, duplicates and relative paths are refused |
 | `MemoryInbound` | A deliberately naive in-memory `Inbound` (no binding resolved, every patch the whole surface); it proves the port can be implemented and gives the suite something that passes |
 | `FakeRenderer`, `RenderCall` | A `RendererSink` that folds patches into a `View` per surface and records every call and patch |
 | `sink_conformance`, `clock_conformance`, `catalogue_conformance` | The suites of the other three ports |
 | `FixedClock` | A clock that always says the same time; `FixedClock::SUITE` is `2026-02-02T15:17:00Z` |
+| `Cell` (private) | The fakes' state: a `tokio::sync::watch` channel used as a cell, so no `std` lock (ADR 0002); only tokio's `sync` feature |
 | `golden` | The folder of the fixtures and readers for them |
 
 ## Fixtures

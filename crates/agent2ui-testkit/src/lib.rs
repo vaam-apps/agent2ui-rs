@@ -10,6 +10,7 @@
 //! | `Clock` | [`clock_conformance`] | [`FixedClock`] |
 //! | `Catalogue` | [`catalogue_conformance`] | the adapter's own |
 
+mod cell;
 mod inbound;
 
 use agent2ui_domain::{Timestamp, ViewPatch};

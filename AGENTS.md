@@ -33,6 +33,7 @@ Rules of this repository that override the skills:
 5. **Every crate has a `README.md`** (and `readme = "README.md"`); update it with any change to the crate's public API.
 6. **Mark third-party facts** *verified* (date and source) or *unverified*.
 7. **This repository is public.** Nothing about a product, a market, a customer or a country goes in it.
+8. **Only `tokio::sync`** (ADR 0002): `clippy.toml` refuses `std` locks. The pure crates take no tokio.
 
 ## Commands
 

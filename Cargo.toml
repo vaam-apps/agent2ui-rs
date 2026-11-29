@@ -15,6 +15,8 @@ authors = ["agent2ui contributors"]
 thiserror = "2.0.17"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+# Only the `sync` feature, in `agent2ui-testkit`'s fakes (ADR 0002): no runtime starts, and no pure crate depends on it.
+tokio = { version = "1.54.1", default-features = false }
 agent2ui-domain = { path = "crates/agent2ui-domain", version = "0.0.0" }
 agent2ui-ports = { path = "crates/agent2ui-ports", version = "0.0.0" }
 agent2ui-testkit = { path = "crates/agent2ui-testkit", version = "0.0.0" }

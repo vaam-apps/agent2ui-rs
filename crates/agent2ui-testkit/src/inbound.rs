@@ -9,8 +9,9 @@
 //! the real core, in `agent2ui_core`, passes it too, and its own tests check what the suite cannot
 //! see in a naive core: the resolved values and the minimal patches.
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Arc;
 
 use agent2ui_domain::view::{Node, NodeStatus, Value, View, ViewPatch};
 use agent2ui_domain::{
@@ -20,6 +21,7 @@ use agent2ui_domain::{
 use agent2ui_ports::{Inbound, RendererSink};
 
 use crate::FixedClock;
+use crate::cell::Cell;
 
 /// One call the core made to the renderer, in order.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -34,9 +36,9 @@ pub enum RenderCall {
 /// call and each patch, in order.
 #[derive(Debug, Default)]
 pub struct FakeRenderer {
-    views: Mutex<BTreeMap<SurfaceId, View>>,
-    calls: Mutex<Vec<RenderCall>>,
-    patches: Mutex<Vec<ViewPatch>>,
+    views: Cell<BTreeMap<SurfaceId, View>>,
+    calls: Cell<Vec<RenderCall>>,
+    patches: Cell<Vec<ViewPatch>>,
 }
 
 impl FakeRenderer {
@@ -49,63 +51,44 @@ impl FakeRenderer {
     /// The views the core has drawn, by surface id.
     #[must_use]
     pub fn views(&self) -> BTreeMap<SurfaceId, View> {
-        self.views
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+        self.views.read(Clone::clone)
     }
 
     /// One surface's view, if the core has drawn it and not deleted it.
     #[must_use]
     pub fn view(&self, id: &SurfaceId) -> Option<View> {
-        self.views
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get(id)
-            .cloned()
+        self.views.read(|views| views.get(id).cloned())
     }
 
     /// Every call the core made, in order.
     #[must_use]
     pub fn calls(&self) -> Vec<RenderCall> {
-        self.calls
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+        self.calls.read(Clone::clone)
     }
 
     /// Every patch the core made, in order.
     #[must_use]
     pub fn patches(&self) -> Vec<ViewPatch> {
-        self.patches
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+        self.patches.read(Clone::clone)
     }
 }
 
 impl RendererSink for FakeRenderer {
     fn apply(&self, patch: &ViewPatch) {
-        self.patches
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .push(patch.clone());
-        let mut views = self.views.lock().unwrap_or_else(PoisonError::into_inner);
-        let call = if patch.deleted {
-            views.remove(&patch.surface_id);
-            RenderCall::Deleted(patch.surface_id.clone(), patch.revision)
-        } else {
-            views
-                .entry(patch.surface_id.clone())
-                .or_default()
-                .apply(patch);
-            RenderCall::Applied(patch.surface_id.clone(), patch.revision)
-        };
-        drop(views);
-        self.calls
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .push(call);
+        self.patches.with(|patches| patches.push(patch.clone()));
+        let call = self.views.with(|views| {
+            if patch.deleted {
+                views.remove(&patch.surface_id);
+                RenderCall::Deleted(patch.surface_id.clone(), patch.revision)
+            } else {
+                views
+                    .entry(patch.surface_id.clone())
+                    .or_default()
+                    .apply(patch);
+                RenderCall::Applied(patch.surface_id.clone(), patch.revision)
+            }
+        });
+        self.calls.with(|calls| calls.push(call));
     }
 }
 
@@ -148,7 +131,7 @@ fn naive_node(component: &Component) -> Node {
 /// core's views; the real core must pass the same suite.
 pub struct MemoryInbound {
     renderer: Arc<dyn RendererSink>,
-    state: Mutex<MemoryState>,
+    state: RefCell<MemoryState>,
 }
 
 #[derive(Default)]
@@ -163,18 +146,14 @@ impl MemoryInbound {
     pub fn new(renderer: Arc<dyn RendererSink>) -> Self {
         Self {
             renderer,
-            state: Mutex::new(MemoryState::default()),
+            state: RefCell::new(MemoryState::default()),
         }
     }
 
     /// The surfaces the core holds, by id.
     #[must_use]
     pub fn surfaces(&self) -> BTreeMap<SurfaceId, Surface> {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .surfaces
-            .clone()
+        self.state.borrow().surfaces.clone()
     }
 
     /// Hands the renderer the whole surface (or its deletion), with the next revision.
@@ -245,7 +224,7 @@ impl Inbound for MemoryInbound {
             };
             return refuse(&error, message.surface_id(), "/");
         }
-        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut state = self.state.borrow_mut();
         match &message.operation {
             Operation::CreateSurface(create) => {
                 if state.surfaces.contains_key(&create.surface_id) {
@@ -308,7 +287,7 @@ impl Inbound for MemoryInbound {
         component_id: &ComponentId,
         _value: Value,
     ) -> Vec<RendererMessage> {
-        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let state = self.state.borrow();
         let Some(surface) = state.surfaces.get(surface_id) else {
             return refuse(
                 &A2uiError::UnknownSurface(surface_id.clone()),
@@ -329,7 +308,7 @@ impl Inbound for MemoryInbound {
         component_id: &ComponentId,
         action: Option<&str>,
     ) -> Vec<RendererMessage> {
-        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let state = self.state.borrow();
         let Some(surface) = state.surfaces.get(surface_id) else {
             return refuse(
                 &A2uiError::UnknownSurface(surface_id.clone()),
@@ -530,7 +509,7 @@ fn catalogue_cases() -> Vec<Case> {
 /// # Errors
 /// A string naming every case that failed, and why.
 pub fn run_conformance(
-    make: impl Fn(Arc<dyn RendererSink>) -> Arc<dyn Inbound>,
+    make: impl Fn(Arc<dyn RendererSink>) -> Box<dyn Inbound>,
 ) -> Result<(), String> {
     let mut failures = Vec::new();
     // Every golden sequence runs twice: by reference and by value. `receive_owned` must leave the
@@ -608,7 +587,7 @@ fn message(json: &str) -> Message {
 }
 
 /// The person's side: an edit and a press come back as the renderer's `action`, built by the core.
-fn action_cases(make: &impl Fn(Arc<dyn RendererSink>) -> Arc<dyn Inbound>) -> Vec<String> {
+fn action_cases(make: &impl Fn(Arc<dyn RendererSink>) -> Box<dyn Inbound>) -> Vec<String> {
     let mut failures = Vec::new();
     let renderer = Arc::new(FakeRenderer::new());
     let core = make(Arc::clone(&renderer) as Arc<dyn RendererSink>);
@@ -685,7 +664,7 @@ fn action_cases(make: &impl Fn(Arc<dyn RendererSink>) -> Arc<dyn Inbound>) -> Ve
 }
 
 /// The refusals: a bad version, an unknown surface, a duplicate surface, a bad path.
-fn refusal_cases(make: &impl Fn(Arc<dyn RendererSink>) -> Arc<dyn Inbound>) -> Vec<String> {
+fn refusal_cases(make: &impl Fn(Arc<dyn RendererSink>) -> Box<dyn Inbound>) -> Vec<String> {
     let mut failures = Vec::new();
     let renderer = Arc::new(FakeRenderer::new());
     let core = make(Arc::clone(&renderer) as Arc<dyn RendererSink>);
@@ -738,7 +717,7 @@ fn expect(condition: bool, what: &str) -> Result<(), String> {
 /// Runs [`run_conformance`] as a test, for a core built by `make`.
 ///
 /// ```ignore
-/// agent2ui_testkit::inbound_conformance!(|renderer| Arc::new(MemoryInbound::new(renderer)));
+/// agent2ui_testkit::inbound_conformance!(|renderer| Box::new(MemoryInbound::new(renderer)));
 /// ```
 #[macro_export]
 macro_rules! inbound_conformance {
@@ -758,7 +737,7 @@ mod tests {
 
     use super::*;
 
-    inbound_conformance!(|renderer| Arc::new(MemoryInbound::new(renderer)));
+    inbound_conformance!(|renderer| Box::new(MemoryInbound::new(renderer)));
 
     #[test]
     fn the_suite_catches_a_core_that_draws_nothing() {
@@ -784,7 +763,7 @@ mod tests {
                 Vec::new()
             }
         }
-        let result = run_conformance(|_renderer| Arc::new(Silent));
+        let result = run_conformance(|_renderer| Box::new(Silent));
         assert!(
             result.is_err(),
             "a core that draws nothing must fail the suite"

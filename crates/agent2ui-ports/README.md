@@ -1,6 +1,6 @@
 # agent2ui-ports
 
-The traits the core and its adapters meet at. A port is a trait here and nothing else; every one is `Send + Sync` with `&self` methods and synchronous.
+The traits the core and its adapters meet at. A port is a trait here and nothing else; every one has `&self` methods and is synchronous. `RendererSink`, `Clock` and `Catalogue` are `Send + Sync`; `Inbound` is `Send` only, because the engine keeps its state in a `RefCell` with no lock (ADR 0002).
 
 Part of [agent2ui](../../README.md), a Rust workspace for rendering agent-generated user
 interfaces (A2UI). For agents: [README.agents.md](../../README.agents.md) has the module map.
@@ -14,8 +14,7 @@ interfaces (A2UI). For agents: [README.agents.md](../../README.agents.md) has th
 | `Clock` | driven | `now() -> Timestamp` |
 | `Catalogue` | driven | `spec(kind) -> Option<&ComponentSpec>` |
 
-Each trait is implemented for `Arc<T>` of an implementation, so a host keeps a handle to the sink
-it gave the engine. The conformance suites are in
+Each trait has an impl for `Arc<T>`, so a host keeps a handle to the sink it gave the engine. `Inbound` has it only when `T` is also `Sync`. The conformance suites are in
 [`agent2ui-testkit`](../agent2ui-testkit/README.md); each states the contract of its port in the
 trait's doc comment.
 

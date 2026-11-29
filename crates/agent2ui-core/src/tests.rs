@@ -4,7 +4,9 @@
     reason = "a test that cannot set up should panic"
 )]
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
+use std::rc::Rc;
 use std::sync::Arc;
 
 use agent2ui_catalogue::StaticCatalogue;
@@ -18,7 +20,7 @@ use serde_json::json;
 
 use super::{Engine, MAX_DEPTH};
 
-agent2ui_testkit::inbound_conformance!(|renderer| Arc::new(Engine::new(
+agent2ui_testkit::inbound_conformance!(|renderer| Box::new(Engine::new(
     renderer,
     FixedClock(FixedClock::SUITE),
     StaticCatalogue::standard()
@@ -973,17 +975,21 @@ fn a_panic_in_apply_leaves_the_core_consistent_and_the_next_patch_goes_out() {
     );
 }
 
-type ReentrantEngine = Engine<Arc<Reentrant>, FixedClock, StaticCatalogue>;
+type ReentrantEngine = Engine<Reentrant, FixedClock, StaticCatalogue>;
+
+// The engine is not `Sync`, so a renderer cannot hold it: the renderer finds it in a thread-local of the test's
+// thread, which is the thread the engine is driven from, and leaves what it was told in another (ADR 0002).
+thread_local! {
+    static CORE: RefCell<Option<Rc<ReentrantEngine>>> = const { RefCell::new(None) };
+    static ANSWERS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
 
 /// A renderer that calls the core back from `apply`, and keeps what it was told.
-struct Reentrant {
-    core: std::sync::Mutex<Option<Arc<ReentrantEngine>>>,
-    answers: std::sync::Mutex<Vec<String>>,
-}
+struct Reentrant;
 
 impl RendererSink for Reentrant {
     fn apply(&self, _patch: &ViewPatch) {
-        let Some(core) = self.core.lock().unwrap().clone() else {
+        let Some(core) = CORE.with_borrow(Clone::clone) else {
             return;
         };
         let s = surface("s");
@@ -1000,43 +1006,37 @@ impl RendererSink for Reentrant {
             Err(error) => vec![RendererMessage::Error(error.report(s.clone(), "/"))],
             Ok(()) => Vec::new(),
         });
-        let mut kept = self.answers.lock().unwrap();
-        for answer in answers {
-            kept.push(match answer.as_slice() {
-                [RendererMessage::Error(report)] => report.message.clone(),
-                other => format!("not refused: {other:?}"),
-            });
-        }
+        ANSWERS.with_borrow_mut(|kept| {
+            for answer in answers {
+                kept.push(match answer.as_slice() {
+                    [RendererMessage::Error(report)] => report.message.clone(),
+                    other => format!("not refused: {other:?}"),
+                });
+            }
+        });
     }
 }
 
 #[test]
 fn a_renderer_that_calls_back_from_apply_gets_an_error_not_a_hang() {
-    let (done, wait) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
-        let renderer = Arc::new(Reentrant {
-            core: std::sync::Mutex::new(None),
-            answers: std::sync::Mutex::new(Vec::new()),
-        });
-        let core = Arc::new(Engine::new(
-            Arc::clone(&renderer),
-            FixedClock(FixedClock::SUITE),
-            StaticCatalogue::standard(),
-        ));
-        *renderer.core.lock().unwrap() = Some(Arc::clone(&core));
-        send(
-            &core,
-            &json!({"createSurface": {"surfaceId": "s", "catalogId": "c", "components": [
-                {"id": "root", "component": "input", "label": "L", "value": "v"}]}}),
-        );
-        let answers = renderer.answers.lock().unwrap().clone();
-        // Outside `apply` the core answers as before.
-        let outside = core.edit_input(&surface("s"), &component("root"), text("y"));
-        done.send((answers, outside.is_empty())).unwrap();
-    });
-    let (answers, outside_ok) = wait
-        .recv_timeout(std::time::Duration::from_secs(10))
-        .expect("the core did not deadlock");
+    ANSWERS.with_borrow_mut(Vec::clear);
+    let core = Rc::new(Engine::new(
+        Reentrant,
+        FixedClock(FixedClock::SUITE),
+        StaticCatalogue::standard(),
+    ));
+    CORE.set(Some(Rc::clone(&core)));
+    send(
+        &*core,
+        &json!({"createSurface": {"surfaceId": "s", "catalogId": "c", "components": [
+            {"id": "root", "component": "input", "label": "L", "value": "v"}]}}),
+    );
+    CORE.set(None);
+    let answers = ANSWERS.with_borrow(Clone::clone);
+    // Outside `apply` the core answers as before.
+    let outside_ok = core
+        .edit_input(&surface("s"), &component("root"), text("y"))
+        .is_empty();
     // Two patches (the empty surface, then its components), four calls each.
     assert!(!answers.is_empty());
     assert!(

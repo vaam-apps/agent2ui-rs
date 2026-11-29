@@ -1,8 +1,7 @@
 //! The engine: it keeps the surfaces, and tells the renderer what changed.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell, RefMut};
 use std::collections::{BTreeMap, VecDeque};
-use std::sync::{Mutex, PoisonError};
 
 use agent2ui_domain::view::{NodeStatus, Value, View, ViewPatch};
 use agent2ui_domain::{
@@ -91,15 +90,15 @@ impl State {
 ///
 /// It implements [`Inbound`] and is generic over its three outbound ports: it draws through a
 /// [`RendererSink`], stamps actions with a [`Clock`], and judges components against a
-/// [`Catalogue`]. State is behind one lock that is held while the sink is called, so patches reach
-/// it in order. A sink that calls back into the engine from `apply` would wait on that lock
-/// forever, so the engine refuses it: the call returns [`A2uiError::Reentrant`] (an `error`
+/// [`Catalogue`]. State is in one `RefCell` that is borrowed while the sink is called, so patches reach
+/// it in order. The engine is `Send` and not `Sync`: a host that shares one across threads locks it
+/// itself. A sink that calls back into the engine from `apply` is refused: the call returns [`A2uiError::Reentrant`] (an `error`
 /// message, or an `Err` for [`Engine::set_read_only`]).
 pub struct Engine<S, C, K> {
     sink: S,
     clock: C,
     catalogue: K,
-    state: Mutex<State>,
+    state: RefCell<State>,
 }
 
 impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
@@ -111,7 +110,7 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
             sink,
             clock,
             catalogue,
-            state: Mutex::new(State::default()),
+            state: RefCell::new(State::default()),
         }
     }
 
@@ -131,7 +130,7 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
         if IN_APPLY.with(Cell::get) {
             return Err(A2uiError::Reentrant);
         }
-        let mut state = self.lock();
+        let mut state = self.lock()?;
         let surface = state
             .surfaces
             .get_mut(surface_id)
@@ -154,8 +153,13 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Engine<S, C, K> {
         self.sink.apply(patch);
     }
 
-    fn lock(&self) -> std::sync::MutexGuard<'_, State> {
-        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    /// The state, for the length of one call. The engine is not `Sync`, so only a call made from inside a
+    /// callback of this very call (the sink's `apply`, the clock, the catalogue) can find it borrowed, and that
+    /// call is refused as [`A2uiError::Reentrant`].
+    fn lock(&self) -> Result<RefMut<'_, State>, A2uiError> {
+        self.state
+            .try_borrow_mut()
+            .map_err(|_| A2uiError::Reentrant)
     }
 
     /// The view of a surface as it is now, with the revision of the last patch.
@@ -506,7 +510,10 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Inbound for Engine<S, C, K> {
         if let Some(refused) = Self::reentrant(message.surface_id(), "/") {
             return refused;
         }
-        let mut state = self.lock();
+        let mut state = match self.lock() {
+            Ok(state) => state,
+            Err(error) => return refuse(&error, message.surface_id(), "/"),
+        };
         let (surface_id, path, result) = match message.operation {
             Operation::CreateSurface(create) => {
                 let surface_id = create.surface_id.clone();
@@ -547,7 +554,12 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Inbound for Engine<S, C, K> {
         if let Some(refused) = Self::reentrant(surface_id, &format!("/components/{component_id}")) {
             return refused;
         }
-        let mut state = self.lock();
+        let mut state = match self.lock() {
+            Ok(state) => state,
+            Err(error) => {
+                return refuse(&error, surface_id, &format!("/components/{component_id}"));
+            }
+        };
         match self.edit(&mut state, surface_id, component_id, &value) {
             Ok(()) => Vec::new(),
             Err(error) => refuse(&error, surface_id, &format!("/components/{component_id}")),
@@ -563,7 +575,12 @@ impl<S: RendererSink, C: Clock, K: Catalogue> Inbound for Engine<S, C, K> {
         if let Some(refused) = Self::reentrant(surface_id, &format!("/components/{component_id}")) {
             return refused;
         }
-        let mut state = self.lock();
+        let mut state = match self.lock() {
+            Ok(state) => state,
+            Err(error) => {
+                return refuse(&error, surface_id, &format!("/components/{component_id}"));
+            }
+        };
         match self.press(&mut state, surface_id, component_id, action) {
             Ok((action, unresolved)) => {
                 let path = format!("/components/{component_id}/action/event/context");
