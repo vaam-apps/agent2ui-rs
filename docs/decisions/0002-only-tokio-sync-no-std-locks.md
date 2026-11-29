@@ -9,13 +9,13 @@ decision-makers: the repository owner, stephane-segning
 2026-11-29 accepted by the repository owner, `stephane-segning`. Made by the owner's rule, quoted below.
 
 **Decision:** no `std::sync` synchronisation primitive anywhere in the workspace. The two pure crates (`agent2ui-domain`,
-`agent2ui-core`) take no tokio either, so the engine holds its state in a `RefCell` and the inbound port is no longer
+`agent2ui-core`) take no tokio either. So the engine holds its state in a `RefCell`. The inbound port is no longer
 `Sync`. The fakes in `agent2ui-testkit` use a `tokio::sync::watch` channel as a cell.
 
 ## Context and Problem Statement
 
 The owner, 2026-11-29: *"Ensure no backend uses std's sync:* too. Only tokio"* and, asked about code with no `await`,
-*"Everything, no exceptions"*. The same rule was applied the same day to the orchestration layer of the same family
+*"Everything, no exceptions"*. The owner had the same rule applied the same day to the orchestration layer of the same family
 ([its ADR 0115](https://github.com/vymalo/another-agentic-system/pull/765)).
 
 The workspace used `std::sync` in these places (*verified 2026-11-29 at `347d8a1`*, by
@@ -47,8 +47,8 @@ without a lock, so the rule and the port could not both stay.
 
 ## Consequences
 
-- **Breaking, public API.** `agent2ui_ports::Inbound` loses `Sync` (a host that shared one engine across threads wraps
-  it in its own lock, such as a `tokio::sync::Mutex`); `Arc<T>: Inbound` needs `T: Sync`; `Engine` is `Send` and not `Sync`;
+- **Breaking, public API.** `agent2ui_ports::Inbound` loses `Sync`. A host that shared one engine across threads now wraps
+  it in its own lock, such as a `tokio::sync::Mutex`. `Arc<T>: Inbound` needs `T: Sync`. `Engine` is `Send` and not `Sync`.
   `agent2ui_testkit::run_conformance` and `inbound_conformance!` take a `make` that returns `Box<dyn Inbound>`.
   The commit is `refactor!`, and release notes say so.
 - A panic in a sink no longer poisons anything. The `RefCell` borrow ends when the panic unwinds, and the existing test
