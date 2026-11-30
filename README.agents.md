@@ -54,7 +54,9 @@ for the surfaces files and edit the `*.view.json` files by hand (they are the co
 ## CI
 
 `.github/workflows/ci.yml` runs fmt, clippy `-D warnings`, test and doc on the toolchain of `rust-toolchain.toml`, installed explicitly, with
-`persist-credentials: false` and a job timeout.
+`persist-credentials: false` and a job timeout. A `changes` job runs first and decides which of them a change needs
+(`tools/ci-changes.sh`: `rust` and `docs`). It fails open. No usable base runs both, and so does a change to `Cargo.toml`,
+`Cargo.lock`, `rust-toolchain.toml`, `clippy.toml`, `deny.toml` or `.github/`.
 The `docs` job runs `tools/check-docs.sh`: the context budget of the agent guide, and the prose check on the Markdown pages a change touches.
 Actions are pinned by commit SHA (*verified 2026-11-28* with `git ls-remote --tags`: `actions/checkout` v7.0.1,
 `Swatinem/rust-cache` v2.9.3, the dereferenced commit of the tag); `actionlint` is clean.
