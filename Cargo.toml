@@ -24,6 +24,14 @@ agent2ui-core = { path = "crates/agent2ui-core", version = "0.0.0" }
 agent2ui-catalogue = { path = "crates/agent2ui-catalogue", version = "0.0.0" }
 agent2ui-clock = { path = "crates/agent2ui-clock", version = "0.0.0" }
 
+# The release profile of the binaries and benchmarks this workspace builds (ANR-1674, from the 2026-11-29
+# performance scan): a thin LTO across the crates, one codegen unit per crate, and no symbols in the artifact.
+# It changes no API and no test; `cargo test` and `cargo bench` are unaffected by the profile they do not use.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 
