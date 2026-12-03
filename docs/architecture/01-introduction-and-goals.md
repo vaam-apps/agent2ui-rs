@@ -24,4 +24,4 @@ protocol, and everything it touches sits behind a trait.
 |---|---|
 | An app that draws A2UI screens | Patches it can apply as they come, whatever its renderer |
 | An adapter author | One trait and one conformance suite per port |
-| The first user, another-app | An engine it pins by git revision |
+| The first user, an app of the maintainers | An engine it pins by git revision |

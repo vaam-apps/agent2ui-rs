@@ -31,4 +31,4 @@ flowchart LR
 
 ## Users
 
-- [another-app](https://github.com/skyengpro/another-app): the first user. Its desktop library builds `Engine` with `StaticCatalogue::standard()` and `SystemClock`, pinned by git rev.
+- The first user is an app of the maintainers. Its desktop library builds `Engine` with `StaticCatalogue::standard()` and `SystemClock`, pinned by git rev.
