@@ -1,6 +1,6 @@
 # Skills
 
-Rules and commands: [AGENTS.md](../../AGENTS.md).
+Rules and commands: [AGENTS.md](../AGENTS.md).
 
 The skills folder is `.agents/skills/`; `.claude/skills/`, `.goose/skills/` and `.kiro/skills/` hold symlinks to it (opencode and codex read `.agents/skills/`).
 

@@ -1,6 +1,6 @@
 # agent2ui-rs for agents
 
-For people: [README.md](README.md). Rules and commands: [AGENTS.md](AGENTS.md). To add a crate: [add an adapter](docs/how-to/add-an-adapter.md). Skills: [the skills page](docs/reference/skills.md).
+For people: [README.md](README.md). Rules and commands: [AGENTS.md](AGENTS.md). To add a crate: [add an adapter](docs/add-an-adapter.md). Skills: [the skills page](docs/skills.md).
 
 The engine originated in skyengpro/another-app (see `NOTICE`); no release has been cut.
 
@@ -60,10 +60,3 @@ for the surfaces files and edit the `*.view.json` files by hand (they are the co
 The `docs` job runs `tools/check-docs.sh`: the context budget of the agent guide, and the prose check on the Markdown pages a change touches.
 Actions are pinned by commit SHA (*verified 2026-11-28* with `git ls-remote --tags`: `actions/checkout` v7.0.1,
 `Swatinem/rust-cache` v2.9.3, the dereferenced commit of the tag); `actionlint` is clean.
-
-## Follow-ups
-
-- release-please (versions from Conventional Commits) is not set up; it needs a GitHub App token and a decision on
-  publishing, so it is left for a later change.
-- The crates are `publish = false`; decide publication together with release-please.
-- Each crate dir has a `LICENSE` symlink to the root file; `cargo package --list` includes it (checked with `--allow-dirty`).

@@ -6,7 +6,7 @@ the invariants and the checks are in [README.agents.md](README.agents.md).
 ## What this is
 
 A Rust workspace for rendering agent-generated user interfaces (A2UI). A pure core turns A2UI v1.0 agent
-messages into resolved view patches, behind ports and adapters. The status is in the README.
+messages into resolved view patches, behind ports and adapters. The status is in [docs/engine.md](docs/engine.md); the architecture in [docs/architecture/](docs/architecture/README.md).
 
 ## How we work
 
@@ -49,4 +49,4 @@ The toolchain is pinned in `rust-toolchain.toml`. Commits are Conventional Commi
 
 ## Skills
 
-Which skill to load, and how they are installed and pinned: [docs/reference/skills.md](docs/reference/skills.md).
+Which skill to load, and how they are installed and pinned: [docs/skills.md](docs/skills.md).
