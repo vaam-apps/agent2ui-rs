@@ -2,11 +2,18 @@
 # The docs checks CI runs (the `docs` job) and anyone can run before pushing.
 #   sh tools/check-docs.sh [BASE]    BASE defaults to origin/main.
 # 1. The agent guide stays within its context budget.
-# 2. The Markdown pages this change touches pass the plain-language check, in the paragraphs it touched.
+# 2. No Markdown page is longer than 2,400 words, a ten-minute read (`wc -w`, code blocks included).
+# 3. The Markdown pages this change touches pass the plain-language check, in the paragraphs it touched.
 set -eu
 base=${1:-origin/main}
 skills=.agents/skills
 node "$skills/aa-context-budget/scripts/context-budget.mjs" --strict
+long=$(git ls-files -- '*.md' ':!.agents' ':!.claude' ':!.goose' ':!.kiro' ':!.opencode' ':!CHANGELOG.md' \
+  | while read -r f; do [ -f "$f" ] && w=$(wc -w <"$f") && [ "$w" -gt 2400 ] && echo "$f: $w words" || true; done)
+if [ -n "$long" ]; then
+  printf 'pages over 2,400 words (split them):\n%s\n' "$long" >&2
+  exit 1
+fi
 files=$(git diff --name-only --diff-filter=AM "$base" -- '*.md' \
   ':!.agents' ':!.claude' ':!.goose' ':!.kiro' ':!.opencode' ':!CHANGELOG.md' || true)
 if [ -z "$files" ]; then
