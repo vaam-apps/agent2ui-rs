@@ -1,6 +1,6 @@
 # agent2ui-rs for agents
 
-For people: [README.md](README.md). Rules and commands: [AGENTS.md](AGENTS.md). To add a crate: [add an adapter](docs/how-to/add-an-adapter.md). Skills: [the skills page](docs/reference/skills.md).
+For people: [README.md](README.md). Rules and commands: [AGENTS.md](AGENTS.md). To add a crate: [add an adapter](docs/add-an-adapter.md). Skills: [the skills page](docs/skills.md).
 
 The engine originated in skyengpro/another-app (see `NOTICE`); no release has been cut.
 
