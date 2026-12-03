@@ -38,6 +38,7 @@ The [agent2ui-core README](crates/agent2ui-core/README.md) has a worked example 
 - [The engine](docs/engine.md): how a message becomes a patch, and what is built.
 - [Add an adapter](docs/add-an-adapter.md): implement a port in a crate of its own.
 - [Skills](docs/skills.md): which agent skill to load for which task.
+- [Roadmap](ROADMAP.md): what is left to do.
 
 ## Contributing · Security · License
 
